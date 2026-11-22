@@ -4,6 +4,12 @@
     "mc_host": "play.clashernetwork.fun",
     "mc_port": 25565
   },
+  "alerts": {
+    "discord_webhook": "",
+    "cpu_percent_threshold": 95,
+    "disk_percent_threshold": 90,
+    "highlight_keywords": ["hacker", "hack", "scam", "dupe", "lag", "admin", "staff"]
+  },
   "servers": [
     {
       "key": "proxy",

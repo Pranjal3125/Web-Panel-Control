@@ -1,6 +1,7 @@
 # Local credentials & runtime state — NEVER commit!
 panel_config.json
 clasher_peak_stats.json
+metrics_history.db*
 *.tmp
 .env
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Clasher Network • Admin Control Center</title>
+  <title>Web Panel Control • Clasher Network</title>
   <style>
     :root {
       --bg: #070b14;
@@ -11,7 +11,7 @@
       --surface-solid: #111827;
       --surface-2: #0b1120;
       --border: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(148, 163, 184, 0.24);
+      --border-strong: rgba(148, 163, 184, 0.25);
       --text: #f8fafc;
       --muted: #94a3b8;
       --green: #10b981;
@@ -29,224 +29,220 @@
         var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 20px;
+      padding: 18px;
       -webkit-font-smoothing: antialiased;
     }
-    .container { max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .container { max-width: 1420px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 
     /* Top Header */
     .topbar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
       background: var(--surface); backdrop-filter: blur(12px);
-      border: 1px solid var(--border); border-radius: 16px; padding: 14px 20px;
+      border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px;
       box-shadow: 0 12px 32px rgba(0,0,0,0.35);
     }
-    .brand { display: flex; align-items: center; gap: 14px; }
-    .brand img {
-      width: 46px; height: 46px; border-radius: 12px;
-      border: 1px solid var(--border-strong); background: var(--surface-2);
-      box-shadow: 0 4px 16px rgba(56,189,248,0.18);
-    }
-    .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.2px; }
-    .brand .sub {
-      font-size: 12px; color: var(--cyan); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      display: flex; align-items: center; gap: 8px; margin-top: 2px;
-    }
-    .live-dot {
-      width: 7px; height: 7px; border-radius: 50%; background: var(--green);
-      box-shadow: 0 0 8px var(--green); display: inline-block;
-      animation: pulse 2s infinite;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--surface-2); }
+    .brand h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
+    .brand .sub { font-size: 12px; color: var(--cyan); font-family: ui-monospace, monospace; display: flex; align-items: center; gap: 7px; margin-top: 2px; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); display: inline-block; animation: pulse 2s infinite; }
     @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
 
-    .kpis { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .kpi {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 9px 15px; min-width: 128px;
-    }
-    .kpi .k-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; font-weight: 600; }
-    .kpi .k-val { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .kpis { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+    .kpi { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 8px 13px; min-width: 112px; }
+    .kpi .k-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600; }
+    .kpi .k-val { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
 
-    .actions { display: flex; gap: 8px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .btn {
       background: rgba(30, 41, 59, 0.85); color: var(--text); border: 1px solid var(--border-strong);
-      border-radius: 10px; padding: 8px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
+      border-radius: 9px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
       transition: all 0.15s ease;
     }
-    .btn:hover { background: #334155; transform: translateY(-1px); }
+    .btn:hover:not(:disabled) { background: #334155; transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn.primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); border-color: #3b82f6; }
-    .btn.primary:hover { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    .btn.danger { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+    .btn.danger:hover:not(:disabled) { background: rgba(239,68,68,0.3); }
 
-    /* Player Distribution Strip */
-    .dist-bar {
+    /* Timeframe & Network Overview Row */
+    .overview-row { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; }
+    @media (max-width: 960px) { .overview-row { grid-template-columns: 1fr; } }
+
+    .panel-box {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px 18px; display: flex; flex-direction: column; gap: 8px;
+      padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
     }
-    .dist-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); }
-    .dist-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; font-weight: 600; }
-    .dist-legend span { display: inline-flex; align-items: center; gap: 6px; }
-    .swatch { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
-    .dist-track {
-      height: 10px; border-radius: 999px; background: var(--surface-2);
-      overflow: hidden; display: flex; border: 1px solid var(--border);
-    }
+    .range-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .tabs { display: flex; gap: 4px; background: var(--surface-2); padding: 3px; border-radius: 9px; border: 1px solid var(--border); }
+    .tab { background: transparent; color: var(--muted); border: none; border-radius: 6px; padding: 4px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+    .tab.active { background: #1d4ed8; color: white; }
+
+    .dist-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; font-weight: 600; }
+    .dist-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 8px; height: 8px; border-radius: 3px; display: inline-block; }
+    .dist-track { height: 9px; border-radius: 999px; background: var(--surface-2); overflow: hidden; display: flex; border: 1px solid var(--border); }
     .dist-seg { height: 100%; transition: width 0.5s ease; }
 
+    /* Alerts list */
+    .alerts-list { display: flex; flex-direction: column; gap: 6px; max-height: 112px; overflow-y: auto; font-size: 12px; }
+    .alert-item {
+      display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 8px;
+      background: var(--surface-2); border-left: 3px solid var(--cyan);
+    }
+    .alert-item.danger { border-left-color: var(--red); }
+    .alert-item.warn { border-left-color: var(--gold); }
+    .alert-item.success { border-left-color: var(--green); }
+
     /* 2x2 Server Grid */
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
 
     .card {
       background: var(--surface); backdrop-filter: blur(10px);
       border: 1px solid var(--border); border-radius: 16px;
-      padding: 18px; display: flex; flex-direction: column; gap: 14px;
-      position: relative; overflow: hidden;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.3);
-      transition: border-color 0.2s ease;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      position: relative; overflow: hidden; box-shadow: 0 10px 28px rgba(0,0,0,0.3);
     }
     .card::before {
       content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
       background: linear-gradient(90deg, var(--accent, var(--cyan)), transparent 85%);
     }
-    .card:hover { border-color: var(--border-strong); }
     .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .card-title-wrap { display: flex; flex-direction: column; gap: 2px; }
-    .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .card-sub { font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; }
+    .card-title { font-size: 15px; font-weight: 700; }
+    .card-sub { font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; margin-top: 2px; }
     .pill {
-      font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-      text-transform: uppercase; letter-spacing: 0.7px; display: inline-flex; align-items: center; gap: 5px;
+      font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.6px; display: inline-flex; align-items: center; gap: 5px;
     }
     .pill.running { background: rgba(16,185,129,0.14); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
     .pill.offline, .pill.error { background: rgba(239,68,68,0.14); color: var(--red); border: 1px solid rgba(239,68,68,0.35); }
     .pill.unconfigured, .pill.starting { background: rgba(245,158,11,0.14); color: var(--gold); border: 1px solid rgba(245,158,11,0.35); }
 
-    .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     @media (max-width: 600px) { .stat-row { grid-template-columns: repeat(2, 1fr); } }
-    .stat-box {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px;
-      padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
-    }
-    .stat-box .s-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
-    .stat-box .s-val { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .stat-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; display: flex; flex-direction: column; gap: 3px; }
+    .stat-box .s-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+    .stat-box .s-val { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .stat-box .s-sub { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .mini-bar { height: 4px; border-radius: 999px; background: rgba(255,255,255,0.06); overflow: hidden; margin-top: 2px; }
     .mini-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
     .warn { color: var(--gold) !important; }
     .danger { color: var(--red) !important; }
 
-    .chart-wrap {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 12px;
-    }
-    .chart-legend {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 11px; color: var(--muted); margin-bottom: 6px;
-    }
-    canvas.srv-chart { width: 100%; height: 108px; display: block; }
+    .chart-wrap { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 9px 11px; position: relative; }
+    .chart-legend { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    canvas.srv-chart { width: 100%; height: 104px; display: block; cursor: crosshair; }
+    canvas.net-chart { width: 100%; height: 74px; display: block; cursor: crosshair; }
 
-    /* Live Chat Panel */
-    .chat-card {
-      background: var(--surface); backdrop-filter: blur(10px);
-      border: 1px solid var(--border); border-radius: 16px; padding: 18px;
-      display: flex; flex-direction: column; gap: 12px;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.3);
+    /* Floating hover tooltip */
+    #graphTooltip {
+      position: fixed; pointer-events: none; z-index: 100; display: none;
+      background: rgba(15, 23, 42, 0.96); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 6px 10px; font-size: 11px; font-family: ui-monospace, monospace;
+      color: var(--text); box-shadow: 0 8px 24px rgba(0,0,0,0.45);
     }
+
+    /* Live Chat & Console Panel */
+    .chat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
     .chat-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .tabs { display: flex; gap: 6px; background: var(--surface-2); padding: 3px; border-radius: 10px; border: 1px solid var(--border); }
-    .tab {
-      background: transparent; color: var(--muted); border: none;
-      border-radius: 7px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .tab.active { background: #1d4ed8; color: white; }
-    .chat-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    input[type="text"], input[type="password"] {
+    .chat-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input[type="text"], input[type="password"], input[type="number"], select {
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 9px; padding: 7px 11px; font-size: 12px; outline: none;
+      border-radius: 8px; padding: 6px 10px; font-size: 12px; outline: none;
     }
-    input:focus { border-color: var(--cyan); }
+    input:focus, select:focus { border-color: var(--cyan); }
     .chat-feed {
-      background: #060911; border: 1px solid var(--border); border-radius: 12px;
-      height: 310px; overflow-y: auto; padding: 12px 14px;
+      background: #060911; border: 1px solid var(--border); border-radius: 11px;
+      height: 300px; overflow-y: auto; padding: 10px 12px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; line-height: 1.6;
     }
-    .chat-line { padding: 3px 6px; border-radius: 6px; word-break: break-word; }
-    .chat-line:hover { background: rgba(255,255,255,0.03); }
+    .chat-line { padding: 2px 6px; border-radius: 5px; word-break: break-word; }
+    .chat-line.flagged { background: rgba(245, 158, 11, 0.14); border-left: 3px solid var(--gold); }
     .chat-time { color: #64748b; margin-right: 8px; }
     .chat-srv { color: var(--green); margin-right: 8px; font-weight: 700; }
-    .cmd-bar { display: flex; gap: 10px; align-items: center; }
-    .cmd-bar input { flex: 1; }
+    .chat-srv.proxy { color: var(--cyan); }
+    .cmd-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .cmd-bar input[type="text"] { flex: 1; min-width: 220px; }
 
     /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto;
-      background: var(--surface-solid); border: 1px solid var(--border-strong);
-      border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px;
-    }
-    .srv-cfg {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
-    }
-    .srv-cfg h3 { grid-column: 1 / -1; font-size: 13px; color: var(--cyan); margin-bottom: 2px; }
+    .modal { width: 100%; max-width: 740px; max-height: 90vh; overflow-y: auto; background: var(--surface-solid); border: 1px solid var(--border-strong); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .srv-cfg { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 12px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .srv-cfg h3 { grid-column: 1 / -1; font-size: 13px; color: var(--cyan); }
     .field { display: flex; flex-direction: column; gap: 4px; }
     .field label { font-size: 11px; color: var(--muted); }
-    .help-note { font-size: 12px; color: var(--muted); line-height: 1.5; background: var(--surface-2); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); }
   </style>
 </head>
 <body>
+  <div id="graphTooltip"></div>
+
   <div class="container">
     <div class="topbar">
       <div class="brand">
         <img id="netIcon" alt="CN" />
         <div>
-          <h1>Clasher Network • Admin Control Center</h1>
+          <h1>Web Panel Control • Clasher Network</h1>
           <div class="sub"><span class="live-dot"></span><span id="netSub">play.clashernetwork.fun • connecting...</span></div>
         </div>
       </div>
       <div class="kpis">
-        <div class="kpi">
-          <div class="k-lbl">Total Online</div>
-          <div class="k-val" id="netPlayers" style="color: var(--green);">-- / --</div>
-        </div>
-        <div class="kpi">
-          <div class="k-lbl">All-Time Peak</div>
-          <div class="k-val" id="netPeak" style="color: var(--gold);">81</div>
-        </div>
-        <div class="kpi">
-          <div class="k-lbl">Network Ping</div>
-          <div class="k-val" id="netPing" style="color: var(--cyan);">-- ms</div>
-        </div>
+        <div class="kpi"><div class="k-lbl">Total Online</div><div class="k-val" id="netPlayers" style="color: var(--green);">-- / --</div></div>
+        <div class="kpi"><div class="k-lbl">All-Time Peak</div><div class="k-val" id="netPeak" style="color: var(--gold);">81</div></div>
+        <div class="kpi"><div class="k-lbl">Network Ping</div><div class="k-val" id="netPing" style="color: var(--cyan);">-- ms</div></div>
+        <div class="kpi"><div class="k-lbl">24h Uptime</div><div class="k-val" id="netUptime" style="color: var(--purple);">100%</div></div>
       </div>
       <div class="actions">
-        <button class="btn" onclick="openSettings()">⚙ Panel Settings</button>
+        <button class="btn" onclick="openSettings()">⚙ Settings</button>
         <button class="btn primary" onclick="poll()">↻ Refresh</button>
       </div>
     </div>
 
-    <!-- Live Player Distribution Strip -->
-    <div class="dist-bar">
-      <div class="dist-head">
-        <span style="font-weight:600; color:var(--text);">Live Player Distribution Across Servers</span>
-        <div class="dist-legend" id="distLegend"></div>
+    <!-- Network Trend + Player Distribution + Live Alerts -->
+    <div class="overview-row">
+      <div class="panel-box">
+        <div class="range-bar">
+          <div class="dist-legend" id="distLegend"></div>
+          <div class="tabs" id="rangeTabs">
+            <button class="tab active" onclick="setRange('live', this)">Live</button>
+            <button class="tab" onclick="setRange('15m', this)">15m</button>
+            <button class="tab" onclick="setRange('1h', this)">1h</button>
+            <button class="tab" onclick="setRange('6h', this)">6h</button>
+            <button class="tab" onclick="setRange('24h', this)">24h</button>
+          </div>
+        </div>
+        <div class="dist-track" id="distTrack"></div>
+        <div class="chart-wrap" style="padding:6px 10px;">
+          <div class="chart-legend"><span>Total Network Player Trend</span><span id="netHistPts">0 samples</span></div>
+          <canvas id="chart-network" class="net-chart"></canvas>
+        </div>
       </div>
-      <div class="dist-track" id="distTrack"></div>
+
+      <div class="panel-box">
+        <div class="range-bar">
+          <strong style="font-size:13px;">🔔 Smart Alerts &amp; Events</strong>
+          <span style="font-size:11px; color:var(--muted);">Auto-triggers on crash, CPU/Disk spikes &amp; new peak</span>
+        </div>
+        <div id="alertsList" class="alerts-list">
+          <div style="color:var(--muted); padding:10px 0;">All systems healthy — no alerts yet. Add a Discord Webhook in ⚙ Settings for phone notifications.</div>
+        </div>
+      </div>
     </div>
 
+    <!-- 2x2 Server Grid -->
     <div id="serverGrid" class="grid"></div>
 
+    <!-- 3-Tab Live Chat & Console + Quick Admin Actions -->
     <div class="chat-card">
       <div class="chat-toolbar">
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
-          <strong style="font-size:15px;">💬 Survival Live Chat &amp; Console</strong>
+          <strong style="font-size:15px;">💬 Live Chat &amp; Consoles</strong>
           <span id="wsBadge" class="pill starting">Connecting...</span>
           <div class="tabs">
-            <button id="tabChat" class="tab active" onclick="setChatMode('chat')">Chat Only</button>
-            <button id="tabConsole" class="tab" onclick="setChatMode('console')">Raw Console</button>
+            <button id="tabChat" class="tab active" onclick="setChatMode('chat')">Survival Chat</button>
+            <button id="tabSurvConsole" class="tab" onclick="setChatMode('survival_console')">Survival Console</button>
+            <button id="tabProxyConsole" class="tab" onclick="setChatMode('proxy_console')">Proxy Console</button>
           </div>
         </div>
         <div class="chat-controls">
@@ -254,17 +250,24 @@
           <label style="font-size:12px; color:var(--muted); display:flex; align-items:center; gap:5px; cursor:pointer;">
             <input id="autoScroll" type="checkbox" checked /> Auto-scroll
           </label>
+          <button class="btn" onclick="exportLogs()">⬇ Export .txt</button>
         </div>
       </div>
       <div id="chatFeed" class="chat-feed">
-        <div style="color:var(--muted);">Connecting to Survival console stream...</div>
+        <div style="color:var(--muted);">Connecting to Pterodactyl live WebSockets...</div>
       </div>
       <div class="cmd-bar">
-        <label style="font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px; cursor:pointer;">
-          <input id="unlockCmd" type="checkbox" onchange="toggleCmdInput()" /> Admin Input
+        <label style="font-size:12px; color:var(--muted); display:flex; align-items:center; gap:5px; cursor:pointer;">
+          <input id="unlockCmd" type="checkbox" onchange="toggleCmdInput()" /> Unlock Admin Actions
         </label>
-        <input id="cmdInput" type="text" placeholder="Unlock Admin Input to send Survival command (e.g. say Hello!)" disabled onkeydown="if(event.key==='Enter') sendCmd()" />
+        <select id="cmdTarget" disabled>
+          <option value="survival">Survival</option>
+          <option value="proxy">Proxy</option>
+        </select>
+        <input id="cmdInput" type="text" placeholder="Send command (e.g. say Hello!, tps, alert ...)" disabled onkeydown="if(event.key==='Enter') sendCmd()" />
         <button id="cmdBtn" class="btn primary" onclick="sendCmd()" disabled>Send</button>
+        <button id="tpsBtn" class="btn" onclick="quickCmd('survival','tps')" disabled>Check TPS</button>
+        <button id="restartBtn" class="btn danger" onclick="confirmRestart()" disabled>↻ Restart Selected</button>
       </div>
     </div>
   </div>
@@ -273,56 +276,72 @@
   <div id="settingsModal" class="modal-backdrop">
     <div class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2 style="font-size:16px;">⚙ Multi-Host Panel Settings</h2>
+        <h2 style="font-size:16px;">⚙ Web Panel Control Settings</h2>
         <button class="btn" onclick="closeSettings()">Close</button>
-      </div>
-      <div class="help-note">
-        <b>Ateex.Cloud (Proxy &amp; Survival):</b> Profile → API Credentials → Client API Key (<code>ptlc_...</code>).<br/>
-        <b>Discord Game Servers (BoxPvP &amp; Hub):</b> Polled directly via public IP:Port — no API key required!
       </div>
       <div id="settingsBody" style="display:flex; flex-direction:column; gap:10px;"></div>
       <div style="display:flex; justify-content:flex-end; gap:8px;">
         <button class="btn" onclick="closeSettings()">Cancel</button>
-        <button class="btn primary" onclick="saveSettings()">Save &amp; Connect</button>
+        <button class="btn primary" onclick="saveSettings()">Save &amp; Reconnect</button>
       </div>
     </div>
   </div>
 
   <script>
     let chatMode = "chat";
+    let activeRange = "live";
     let latestData = null;
     let editableConfig = null;
+    const chartMeta = {};
 
     function fmtUptime(sec) {
       if (!sec || sec <= 0) return "--";
-      const d = Math.floor(sec / 86400);
-      const h = Math.floor((sec % 86400) / 3600);
-      const m = Math.floor((sec % 3600) / 60);
+      const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60);
       if (d > 0) return `${d}d ${h}h`;
       return h > 0 ? `${h}h ${m}m` : `${m}m`;
     }
-
     function fmtBytesMB(mb) {
       if (mb == null) return "0M";
-      if (mb >= 1024) return (mb / 1024).toFixed(1) + "G";
-      return Math.round(mb) + "M";
+      return mb >= 1024 ? (mb / 1024).toFixed(1) + "G" : Math.round(mb) + "M";
     }
-
+    function fmtTime(epochSec) {
+      return new Date(epochSec * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
     function escapeHtml(s) {
       return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    }
+
+    function setRange(rng, btn) {
+      activeRange = rng;
+      document.querySelectorAll("#rangeTabs .tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      poll();
     }
 
     function setChatMode(mode) {
       chatMode = mode;
       document.getElementById("tabChat").classList.toggle("active", mode === "chat");
-      document.getElementById("tabConsole").classList.toggle("active", mode === "console");
+      document.getElementById("tabSurvConsole").classList.toggle("active", mode === "survival_console");
+      document.getElementById("tabProxyConsole").classList.toggle("active", mode === "proxy_console");
       renderChat();
     }
 
     function toggleCmdInput() {
       const unlocked = document.getElementById("unlockCmd").checked;
-      document.getElementById("cmdInput").disabled = !unlocked;
-      document.getElementById("cmdBtn").disabled = !unlocked;
+      ["cmdTarget", "cmdInput", "cmdBtn", "tpsBtn", "restartBtn"].forEach(id => {
+        document.getElementById(id).disabled = !unlocked;
+      });
+    }
+
+    async function quickCmd(serverKey, cmd) {
+      try {
+        const res = await fetch("/api/command", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ server_key: serverKey, command: cmd })
+        });
+        const j = await res.json();
+        if (!j.ok) alert("Command failed: " + j.error);
+      } catch (e) { alert("Failed to send command."); }
     }
 
     async function sendCmd() {
@@ -330,51 +349,84 @@
       const cmd = input.value.trim();
       if (!cmd) return;
       input.value = "";
-      try {
-        const res = await fetch("/api/command", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ server_key: "survival", command: cmd })
-        });
-        const j = await res.json();
-        if (!j.ok) alert("Command failed: " + j.error);
-      } catch (e) {
-        alert("Failed to send command.");
-      }
+      await quickCmd(document.getElementById("cmdTarget").value, cmd);
     }
 
-    function drawSmoothGraph(canvasId, series, opts) {
+    async function confirmRestart() {
+      const target = document.getElementById("cmdTarget").value;
+      if (!confirm(`Are you sure you want to RESTART ${target.toUpperCase()}?`)) return;
+      try {
+        const res = await fetch("/api/power", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ server_key: target, signal: "restart" })
+        });
+        const j = await res.json();
+        if (!j.ok) alert("Restart failed: " + j.error);
+      } catch (e) { alert("Failed to send restart."); }
+    }
+
+    function exportLogs() {
+      if (!latestData) return;
+      const lines = (chatMode === "chat" ? latestData.chat : chatMode === "survival_console" ? latestData.survival_console : latestData.proxy_console) || [];
+      const text = lines.map(l => `[${l.time}] [${l.server}] ${l.text}`).join("\n");
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `clasher-${chatMode}-${new Date().toISOString().slice(0,19).replace(/:/g,"-")}.txt`;
+      a.click();
+    }
+
+    function attachHover(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      const tip = document.getElementById("graphTooltip");
+      if (!canvas || canvas.dataset.hoverBound) return;
+      canvas.dataset.hoverBound = "1";
+      canvas.addEventListener("mousemove", (e) => {
+        const meta = chartMeta[canvasId];
+        if (!meta || !meta.pts || meta.pts.length < 2) return;
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        let best = meta.pts[0], bestDist = Infinity;
+        for (const p of meta.pts) {
+          const d = Math.abs(p.x - mx);
+          if (d < bestDist) { bestDist = d; best = p; }
+        }
+        tip.style.display = "block";
+        tip.style.left = (e.clientX + 14) + "px";
+        tip.style.top = (e.clientY - 38) + "px";
+        tip.innerHTML = `<div style="color:#94a3b8;">${fmtTime(best.raw.t)}</div><div style="color:${meta.color}; font-weight:700;">${best.label}</div>`;
+      });
+      canvas.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+    }
+
+    function drawSmoothGraph(canvasId, rawHistory, opts) {
       const canvas = document.getElementById(canvasId);
       if (!canvas) return;
       const dpr = window.devicePixelRatio || 1;
       const cssW = canvas.clientWidth || 540;
-      const cssH = 108;
+      const cssH = opts.height || 104;
       canvas.width = cssW * dpr;
       canvas.height = cssH * dpr;
       const ctx = canvas.getContext("2d");
       ctx.scale(dpr, dpr);
 
       const padL = 36, padR = 12, padT = 10, padB = 14;
-      const w = cssW - padL - padR;
-      const h = cssH - padT - padB;
-
-      if (!series || series.length < 2) {
+      const w = cssW - padL - padR, h = cssH - padT - padB;
+      if (!rawHistory || rawHistory.length < 2) {
         ctx.fillStyle = "#64748b";
         ctx.font = "12px sans-serif";
-        ctx.fillText("Collecting live points (updates every 5s)...", padL, cssH / 2);
+        ctx.fillText("Collecting data points...", padL, cssH / 2);
         return;
       }
 
+      const series = rawHistory.map(opts.valueFn);
       const maxVal = opts.maxVal;
       const minVal = opts.minVal || 0;
       const range = Math.max(1, maxVal - minVal);
 
-      // Horizontal dashed gridlines + Y labels
       ctx.strokeStyle = "rgba(148,163,184,0.12)";
-      ctx.lineWidth = 1;
-      ctx.setLineDash([3, 3]);
-      ctx.fillStyle = "#64748b";
-      ctx.font = "10px ui-monospace, monospace";
+      ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+      ctx.fillStyle = "#64748b"; ctx.font = "10px ui-monospace, monospace";
       for (let g = 0; g <= 2; g++) {
         const y = padT + (h * g) / 2;
         const val = Math.round(maxVal - (range * g) / 2);
@@ -386,74 +438,58 @@
       const step = w / (series.length - 1);
       const pts = series.map((v, i) => ({
         x: padL + i * step,
-        y: padT + h - ((Math.max(minVal, Math.min(maxVal, v)) - minVal) / range) * h
+        y: padT + h - ((Math.max(minVal, Math.min(maxVal, v)) - minVal) / range) * h,
+        raw: rawHistory[i],
+        label: opts.tooltipFn(rawHistory[i])
       }));
+      chartMeta[canvasId] = { pts, color: opts.color };
+      attachHover(canvasId);
 
-      // Optional secondary RAM area
-      if (opts.secondary && opts.secondary.length === series.length) {
+      if (opts.secondaryFn) {
         ctx.beginPath();
-        opts.secondary.forEach((pct, i) => {
+        rawHistory.forEach((r, i) => {
           const x = padL + i * step;
-          const y = padT + h - Math.min(1, Math.max(0, pct)) * h;
+          const y = padT + h - Math.min(1, Math.max(0, opts.secondaryFn(r))) * h;
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         });
-        ctx.lineTo(padL + w, padT + h);
-        ctx.lineTo(padL, padT + h);
-        ctx.closePath();
+        ctx.lineTo(padL + w, padT + h); ctx.lineTo(padL, padT + h); ctx.closePath();
         ctx.fillStyle = "rgba(148,163,184,0.12)";
         ctx.fill();
       }
 
-      // Smooth curve path
       ctx.beginPath();
       ctx.moveTo(pts[0].x, pts[0].y);
       for (let i = 1; i < pts.length; i++) {
-        const xc = (pts[i - 1].x + pts[i].x) / 2;
-        const yc = (pts[i - 1].y + pts[i].y) / 2;
+        const xc = (pts[i - 1].x + pts[i].x) / 2, yc = (pts[i - 1].y + pts[i].y) / 2;
         ctx.quadraticCurveTo(pts[i - 1].x, pts[i - 1].y, xc, yc);
       }
       const last = pts[pts.length - 1];
       ctx.lineTo(last.x, last.y);
 
-      // Gradient fill under primary curve
       ctx.save();
-      ctx.lineTo(last.x, padT + h);
-      ctx.lineTo(pts[0].x, padT + h);
-      ctx.closePath();
+      ctx.lineTo(last.x, padT + h); ctx.lineTo(pts[0].x, padT + h); ctx.closePath();
       const grad = ctx.createLinearGradient(0, padT, 0, padT + h);
-      grad.addColorStop(0, opts.color + "38");
-      grad.addColorStop(1, opts.color + "00");
-      ctx.fillStyle = grad;
-      ctx.fill();
+      grad.addColorStop(0, opts.color + "38"); grad.addColorStop(1, opts.color + "00");
+      ctx.fillStyle = grad; ctx.fill();
       ctx.restore();
 
-      // Primary glowing stroke
       ctx.beginPath();
       ctx.moveTo(pts[0].x, pts[0].y);
       for (let i = 1; i < pts.length; i++) {
-        const xc = (pts[i - 1].x + pts[i].x) / 2;
-        const yc = (pts[i - 1].y + pts[i].y) / 2;
+        const xc = (pts[i - 1].x + pts[i].x) / 2, yc = (pts[i - 1].y + pts[i].y) / 2;
         ctx.quadraticCurveTo(pts[i - 1].x, pts[i - 1].y, xc, yc);
       }
       ctx.lineTo(last.x, last.y);
-      ctx.strokeStyle = opts.color;
-      ctx.lineWidth = 2.4;
-      ctx.shadowColor = opts.color;
-      ctx.shadowBlur = 8;
-      ctx.stroke();
-      ctx.shadowBlur = 0;
+      ctx.strokeStyle = opts.color; ctx.lineWidth = 2.3;
+      ctx.shadowColor = opts.color; ctx.shadowBlur = 7;
+      ctx.stroke(); ctx.shadowBlur = 0;
 
-      // Live endpoint dot
-      ctx.beginPath();
-      ctx.arc(last.x, last.y, 3.8, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff";
-      ctx.fill();
-      ctx.strokeStyle = opts.color;
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      ctx.beginPath(); ctx.arc(last.x, last.y, 3.6, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff"; ctx.fill();
+      ctx.strokeStyle = opts.color; ctx.lineWidth = 2; ctx.stroke();
     }
 
-    function renderDistribution(net, servers) {
+    function renderOverview(net, servers, alerts) {
       const total = net.online ? (net.players_online || 0) : 0;
       const box = servers.find(s => s.key === "boxpvp")?.players_online || 0;
       const hub = servers.find(s => s.key === "hub")?.players_online || 0;
@@ -461,7 +497,7 @@
       const denom = Math.max(1, survivalEst + box + hub);
 
       document.getElementById("distLegend").innerHTML = `
-        <span style="color:#10b981;"><i class="swatch" style="background:#10b981;"></i>Survival / Other: ${survivalEst}</span>
+        <span style="color:#10b981;"><i class="swatch" style="background:#10b981;"></i>Survival: ${survivalEst}</span>
         <span style="color:#f59e0b;"><i class="swatch" style="background:#f59e0b;"></i>BoxPvP: ${box}</span>
         <span style="color:#a855f7;"><i class="swatch" style="background:#a855f7;"></i>Hub: ${hub}</span>
       `;
@@ -470,21 +506,43 @@
         <div class="dist-seg" style="width:${(box / denom) * 100}%; background:#f59e0b;"></div>
         <div class="dist-seg" style="width:${(hub / denom) * 100}%; background:#a855f7;"></div>
       `;
+
+      const nh = net.history || [];
+      document.getElementById("netHistPts").textContent = `${nh.length} pts (${activeRange.toUpperCase()})`;
+      const maxNet = Math.max(20, ...nh.map(p => p.players || 0)) + 5;
+      drawSmoothGraph("chart-network", nh, {
+        color: "#10b981", minVal: 0, maxVal: maxNet, height: 74,
+        valueFn: p => p.players || 0,
+        tooltipFn: p => `${p.players || 0} players • ${p.latency_ms || 0} ms`
+      });
+
+      const aBox = document.getElementById("alertsList");
+      if (!alerts || alerts.length === 0) {
+        aBox.innerHTML = `<div style="color:var(--muted); padding:10px 0;">All systems healthy — no alerts yet. Add a Discord Webhook in ⚙ Settings for phone notifications.</div>`;
+      } else {
+        aBox.innerHTML = alerts.map(a => `
+          <div class="alert-item ${escapeHtml(a.level)}">
+            <div><strong>${escapeHtml(a.title)}</strong><div style="color:var(--muted); font-size:11px;">${escapeHtml(a.message)}</div></div>
+            <span style="color:#64748b; font-family:ui-monospace,monospace; font-size:11px; white-space:nowrap;">${escapeHtml(a.time)}</span>
+          </div>
+        `).join("");
+      }
     }
 
     function renderServers(servers) {
       const grid = document.getElementById("serverGrid");
       grid.innerHTML = servers.map(s => {
         const stateClass = s.state || "unconfigured";
+        const upStr = s.uptime_pct != null ? `${s.uptime_pct}% uptime` : "";
 
         if (s.mode === "mc_ping") {
           const capPct = s.players_max ? Math.min(100, Math.round((s.players_online / s.players_max) * 100)) : 0;
           return `
             <div class="card" style="--accent:${s.accent || '#f59e0b'}">
               <div class="card-head">
-                <div class="card-title-wrap">
+                <div>
                   <div class="card-title">${escapeHtml(s.label)}</div>
-                  <div class="card-sub">${escapeHtml(s.mc_address || '')} • ${escapeHtml(s.version || 'Paper')}</div>
+                  <div class="card-sub">${escapeHtml(s.mc_address || '')} • ${escapeHtml(s.version || 'Paper')} ${upStr ? '• ' + upStr : ''}</div>
                 </div>
                 <span class="pill ${stateClass}"><span class="live-dot" style="background:currentColor;"></span>${s.state === 'running' ? 'Online' : 'Offline'}</span>
               </div>
@@ -495,27 +553,12 @@
                   <div class="s-sub">of ${s.players_max || 100} max</div>
                   <div class="mini-bar"><div class="mini-fill" style="width:${capPct}%; background:var(--green);"></div></div>
                 </div>
-                <div class="stat-box">
-                  <div class="s-lbl">Session Peak</div>
-                  <div class="s-val" style="color:var(--gold);">${s.session_peak ?? 0}</div>
-                  <div class="s-sub">live tracked</div>
-                </div>
-                <div class="stat-box">
-                  <div class="s-lbl">Direct Ping</div>
-                  <div class="s-val" style="color:var(--cyan);">${s.latency_ms != null ? s.latency_ms + ' ms' : '--'}</div>
-                  <div class="s-sub">0s cache</div>
-                </div>
-                <div class="stat-box">
-                  <div class="s-lbl">Capacity</div>
-                  <div class="s-val">${capPct}%</div>
-                  <div class="s-sub">slot usage</div>
-                </div>
+                <div class="stat-box"><div class="s-lbl">Session Peak</div><div class="s-val" style="color:var(--gold);">${s.session_peak ?? 0}</div><div class="s-sub">live tracked</div></div>
+                <div class="stat-box"><div class="s-lbl">Direct Ping</div><div class="s-val" style="color:var(--cyan);">${s.latency_ms != null ? s.latency_ms + ' ms' : '--'}</div><div class="s-sub">0s cache</div></div>
+                <div class="stat-box"><div class="s-lbl">Uptime</div><div class="s-val">${s.uptime_pct ?? 100}%</div><div class="s-sub">${activeRange.toUpperCase()}</div></div>
               </div>
               <div class="chart-wrap">
-                <div class="chart-legend">
-                  <span>Live Player Count (direct TCP ping / 5s)</span>
-                  <span>${(s.history || []).length} samples</span>
-                </div>
+                <div class="chart-legend"><span>Player Graph (hover for details)</span><span>${(s.history || []).length} pts</span></div>
                 <canvas id="chart-${s.key}" class="srv-chart"></canvas>
               </div>
             </div>`;
@@ -533,26 +576,20 @@
         if (!s.configured) {
           return `
             <div class="card" style="--accent:${s.accent || '#38bdf8'}">
-              <div class="card-head">
-                <div class="card-title">${escapeHtml(s.label)}</div>
-                <span class="pill unconfigured">Setup Needed</span>
-              </div>
-              <div style="font-size:12px; color:var(--muted); padding:20px 0;">
-                ${escapeHtml(s.message || "Configure Client API Key in ⚙ Panel Settings.")}
-              </div>
+              <div class="card-head"><div class="card-title">${escapeHtml(s.label)}</div><span class="pill unconfigured">Setup Needed</span></div>
+              <div style="font-size:12px; color:var(--muted); padding:18px 0;">${escapeHtml(s.message || "Configure API Key in ⚙ Settings.")}</div>
             </div>`;
         }
 
         return `
           <div class="card" style="--accent:${s.accent || '#38bdf8'}">
             <div class="card-head">
-              <div class="card-title-wrap">
+              <div>
                 <div class="card-title">${escapeHtml(s.label)}</div>
-                <div class="card-sub">Ateex.Cloud • ↓${fmtBytesMB(s.rx_mb)} ↑${fmtBytesMB(s.tx_mb)} total</div>
+                <div class="card-sub">WebSocket Live • ↓${fmtBytesMB(s.rx_mb)} ↑${fmtBytesMB(s.tx_mb)} ${upStr ? '• ' + upStr : ''}</div>
               </div>
               <span class="pill ${stateClass}"><span class="live-dot" style="background:currentColor;"></span>${escapeHtml(s.state)}</span>
             </div>
-            ${s.error ? `<div style="font-size:12px; color:var(--red);">API Error: ${escapeHtml(s.error)}</div>` : `
             <div class="stat-row">
               <div class="stat-box">
                 <div class="s-lbl">CPU</div>
@@ -572,119 +609,136 @@
                 <div class="s-sub">${diskPct}% of ${s.disk_limit_gb} GB</div>
                 <div class="mini-bar"><div class="mini-fill" style="width:${diskPct}%; background:${diskPct >= 85 ? 'var(--red)' : 'var(--purple)'};"></div></div>
               </div>
-              <div class="stat-box">
-                <div class="s-lbl">Uptime</div>
-                <div class="s-val">${fmtUptime(s.uptime_sec)}</div>
-                <div class="s-sub">stable</div>
-              </div>
+              <div class="stat-box"><div class="s-lbl">Uptime</div><div class="s-val">${fmtUptime(s.uptime_sec)}</div><div class="s-sub">${s.uptime_pct ?? 100}%</div></div>
             </div>
             <div class="chart-wrap">
-              <div class="chart-legend">
-                <span>Live CPU % (glowing curve) &amp; RAM % (shaded area)</span>
-                <span>${(s.history || []).length} samples</span>
-              </div>
+              <div class="chart-legend"><span>CPU % (curve) &amp; RAM % (area) — hover for details</span><span>${(s.history || []).length} pts</span></div>
               <canvas id="chart-${s.key}" class="srv-chart"></canvas>
-            </div>`}
+            </div>
           </div>`;
       }).join("");
 
       servers.forEach(s => {
+        const hist = s.history || [];
         if (s.mode === "mc_ping") {
-          const vals = (s.history || []).map(p => p.players ?? 0);
-          const maxP = Math.max(10, ...vals) + 4;
-          drawSmoothGraph(`chart-${s.key}`, vals, { color: s.accent || "#f59e0b", minVal: 0, maxVal: maxP, unit: "" });
-        } else if (s.configured && !s.error) {
-          const cpus = (s.history || []).map(p => p.cpu ?? 0);
-          const rams = (s.history || []).map(p => s.ram_limit_mb ? (p.ram_mb / s.ram_limit_mb) : 0);
-          const maxC = Math.max(s.cpu_limit || 100, ...cpus) * 1.05;
-          drawSmoothGraph(`chart-${s.key}`, cpus, { color: s.accent || "#38bdf8", minVal: 0, maxVal: maxC, unit: "%", secondary: rams });
+          const maxP = Math.max(10, ...hist.map(p => p.players ?? 0)) + 4;
+          drawSmoothGraph(`chart-${s.key}`, hist, {
+            color: s.accent || "#f59e0b", minVal: 0, maxVal: maxP,
+            valueFn: p => p.players ?? 0,
+            tooltipFn: p => `${p.players ?? 0} players • ${p.latency_ms ?? 0} ms`
+          });
+        } else if (s.configured) {
+          const maxC = Math.max(s.cpu_limit || 100, ...hist.map(p => p.cpu ?? 0)) * 1.05;
+          drawSmoothGraph(`chart-${s.key}`, hist, {
+            color: s.accent || "#38bdf8", minVal: 0, maxVal: maxC, unit: "%",
+            valueFn: p => p.cpu ?? 0,
+            secondaryFn: p => s.ram_limit_mb ? (p.ram_mb / s.ram_limit_mb) : 0,
+            tooltipFn: p => `CPU ${p.cpu ?? 0}% • RAM ${((p.ram_mb || 0) / 1024).toFixed(2)} GB`
+          });
         }
       });
     }
 
     function renderChat() {
       if (!latestData) return;
-      const ws = latestData.ws_status || "disconnected";
+      const wsMap = latestData.ws_status || {};
+      const ws = chatMode === "proxy_console" ? (wsMap.proxy || "disconnected") : (wsMap.survival || "disconnected");
       const badge = document.getElementById("wsBadge");
-      if (ws === "connected") {
-        badge.className = "pill running"; badge.textContent = "● Live Connected";
-      } else if (ws === "connecting") {
-        badge.className = "pill starting"; badge.textContent = "● Connecting...";
-      } else {
-        badge.className = "pill offline"; badge.textContent = ws.slice(0, 28);
-      }
+      if (ws === "connected") { badge.className = "pill running"; badge.textContent = "● Live Connected"; }
+      else if (ws === "connecting") { badge.className = "pill starting"; badge.textContent = "● Connecting..."; }
+      else { badge.className = "pill offline"; badge.textContent = ws.slice(0, 24); }
 
       const feed = document.getElementById("chatFeed");
       const query = document.getElementById("chatSearch").value.trim().toLowerCase();
-      const lines = (chatMode === "chat" ? latestData.chat : latestData.console) || [];
+      const keywords = (latestData.highlight_keywords || []).map(k => k.toLowerCase());
+      const lines = (chatMode === "chat" ? latestData.chat : chatMode === "survival_console" ? latestData.survival_console : latestData.proxy_console) || [];
       const filtered = query ? lines.filter(l => l.text.toLowerCase().includes(query)) : lines;
 
       if (filtered.length === 0) {
-        feed.innerHTML = `<div style="color:var(--muted);">${
-          chatMode === "chat"
-            ? "Stream is connected — waiting for player chat messages on Survival (or click <b>Raw Console</b> to view all live logs)."
-            : "No console lines received yet."
-        }</div>`;
+        feed.innerHTML = `<div style="color:var(--muted);">No lines captured for this view yet...</div>`;
         return;
       }
-      feed.innerHTML = filtered.map(l =>
-        `<div class="chat-line"><span class="chat-time">[${escapeHtml(l.time)}]</span><span class="chat-srv">SURVIVAL</span>${escapeHtml(l.text)}</div>`
-      ).join("");
-      if (document.getElementById("autoScroll").checked) {
-        feed.scrollTop = feed.scrollHeight;
-      }
+      const isProxy = chatMode === "proxy_console";
+      feed.innerHTML = filtered.map(l => {
+        const lower = l.text.toLowerCase();
+        const flagged = chatMode === "chat" && keywords.some(kw => kw && lower.includes(kw));
+        return `<div class="chat-line${flagged ? ' flagged' : ''}"><span class="chat-time">[${escapeHtml(l.time)}]</span><span class="chat-srv${isProxy ? ' proxy' : ''}">${isProxy ? 'PROXY' : 'SURVIVAL'}</span>${escapeHtml(l.text)}</div>`;
+      }).join("");
+      if (document.getElementById("autoScroll").checked) feed.scrollTop = feed.scrollHeight;
     }
 
     async function poll() {
       try {
-        const res = await fetch(`/api/dashboard?t=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch(`/api/dashboard?range=${activeRange}&t=${Date.now()}`, { cache: "no-store" });
         latestData = await res.json();
         const net = latestData.network || {};
         if (net.icon) document.getElementById("netIcon").src = net.icon;
         document.getElementById("netPlayers").textContent = net.online ? `${net.players_online} / ${net.players_max}` : "OFFLINE";
         document.getElementById("netPeak").textContent = net.all_time_peak ?? 81;
         document.getElementById("netPing").textContent = net.latency_ms != null ? `${net.latency_ms} ms` : "-- ms";
-        document.getElementById("netSub").textContent =
-          `play.clashernetwork.fun • Updated ${new Date().toLocaleTimeString()}`;
-        document.title = net.online
-          ? `🟢 ${net.players_online}/${net.players_max} • Clasher Admin`
-          : `🔴 Offline • Clasher Admin`;
+        document.getElementById("netUptime").textContent = (net.uptime_pct ?? 100) + "%";
+        document.getElementById("netSub").textContent = `play.clashernetwork.fun • Updated ${new Date().toLocaleTimeString()}`;
+        document.title = net.online ? `🟢 ${net.players_online}/${net.players_max} • Web Panel Control` : `🔴 Offline • Web Panel Control`;
 
-        renderDistribution(net, latestData.servers || []);
+        renderOverview(net, latestData.servers || [], latestData.alerts || []);
         renderServers(latestData.servers || []);
         renderChat();
       } catch (e) {
-        document.getElementById("netSub").textContent = "Local dashboard backend unreachable — retrying...";
+        document.getElementById("netSub").textContent = "Local backend unreachable — retrying...";
       }
     }
 
     async function openSettings() {
       const res = await fetch("/api/config", { cache: "no-store" });
       editableConfig = await res.json();
+      const alerts = editableConfig.alerts || {};
       const body = document.getElementById("settingsBody");
-      body.innerHTML = editableConfig.servers.map((s, idx) => {
+      const alertsHtml = `
+        <div class="srv-cfg">
+          <h3>🔔 Smart Alerts &amp; Discord Webhook</h3>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label>Discord Webhook URL (optional — sends phone alerts on crash, high CPU/Disk, &amp; new peak)</label>
+            <input type="text" id="cfg-webhook" value="${escapeHtml(alerts.discord_webhook || '')}" placeholder="https://discord.com/api/webhooks/..." />
+          </div>
+          <div class="field"><label>CPU Alert Threshold (% of limit)</label><input type="number" id="cfg-cpu-th" value="${alerts.cpu_percent_threshold ?? 95}" /></div>
+          <div class="field"><label>Disk Alert Threshold (%)</label><input type="number" id="cfg-disk-th" value="${alerts.disk_percent_threshold ?? 90}" /></div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label>Chat Highlight Keywords (comma-separated)</label>
+            <input type="text" id="cfg-keywords" value="${escapeHtml((alerts.highlight_keywords || []).join(', '))}" />
+          </div>
+        </div>`;
+
+      const srvsHtml = editableConfig.servers.map((s, idx) => {
         if (s.mode === "mc_ping") {
           return `
             <div class="srv-cfg">
-              <h3>${escapeHtml(s.label)} — Direct Live Ping (No API Key Needed)</h3>
+              <h3>${escapeHtml(s.label)} — Direct Live Ping (No API Key)</h3>
               <div class="field"><label>Server IP / Host</label><input type="text" id="cfg-host-${idx}" value="${escapeHtml(s.mc_host || '')}" /></div>
               <div class="field"><label>Port</label><input type="text" id="cfg-port-${idx}" value="${escapeHtml(s.mc_port || 25565)}" /></div>
             </div>`;
         }
         return `
           <div class="srv-cfg">
-            <h3>${escapeHtml(s.label)} — Pterodactyl API</h3>
+            <h3>${escapeHtml(s.label)} — Pterodactyl WebSocket</h3>
             <div class="field"><label>Panel URL</label><input type="text" id="cfg-url-${idx}" value="${escapeHtml(s.panel_url || '')}" /></div>
             <div class="field"><label>Server ID</label><input type="text" id="cfg-id-${idx}" value="${escapeHtml(s.server_id || '')}" /></div>
-            <div class="field" style="grid-column: 1 / -1;"><label>Pterodactyl Client API Key</label><input type="password" id="cfg-key-${idx}" value="${escapeHtml(s.api_key || '')}" placeholder="ptlc_..." /></div>
+            <div class="field" style="grid-column: 1 / -1;"><label>Client API Key</label><input type="password" id="cfg-key-${idx}" value="${escapeHtml(s.api_key || '')}" placeholder="ptlc_..." /></div>
           </div>`;
       }).join("");
+
+      body.innerHTML = alertsHtml + srvsHtml;
       document.getElementById("settingsModal").classList.add("open");
     }
 
     function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
 
     async function saveSettings() {
+      editableConfig.alerts = {
+        discord_webhook: document.getElementById("cfg-webhook").value.trim(),
+        cpu_percent_threshold: parseInt(document.getElementById("cfg-cpu-th").value, 10) || 95,
+        disk_percent_threshold: parseInt(document.getElementById("cfg-disk-th").value, 10) || 90,
+        highlight_keywords: document.getElementById("cfg-keywords").value.split(",").map(x => x.trim()).filter(Boolean)
+      };
       editableConfig.servers.forEach((s, idx) => {
         if (s.mode === "mc_ping") {
           s.mc_host = document.getElementById(`cfg-host-${idx}`).value.trim();
