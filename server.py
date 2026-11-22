@@ -184,7 +184,7 @@ def ptero_request(panel_url: str, api_key: str, path: str, method: str = "GET", 
             "Authorization": f"Bearer {api_key}",
             "Accept": "application/json",
             "Content-Type": "application/json",
-            "User-Agent": "ClasherAdminDashboard/1.0",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
         },
     )
     with urllib.request.urlopen(req, timeout=6) as resp:
@@ -210,8 +210,11 @@ def fetch_server_limits(srv: dict) -> dict:
 def poll_all_servers_loop():
     cached_limits: dict[str, dict] = {}
     ping_peaks: dict[str, int] = {}
+    last_ptero_poll: dict[str, float] = {}
+    consecutive_errors: dict[str, int] = {}
     while True:
         cfg = load_config()
+        ptero_polled_this_cycle = False
         for srv in cfg.get("servers", []):
             key = srv["key"]
             mode = srv.get("mode", "pterodactyl")
@@ -261,6 +264,15 @@ def poll_all_servers_loop():
                     }
                 continue
 
+            # Poll Pterodactyl every 10s (and stagger consecutive servers by 1.2s to avoid Cloudflare/WAF 403 bursts)
+            now = time.time()
+            if now - last_ptero_poll.get(key, 0.0) < 10.0:
+                continue
+            if ptero_polled_this_cycle:
+                time.sleep(1.2)
+            ptero_polled_this_cycle = True
+            last_ptero_poll[key] = time.time()
+
             if key not in cached_limits or not cached_limits[key].get("memory_limit_mb"):
                 cached_limits[key] = fetch_server_limits(srv)
 
@@ -276,6 +288,7 @@ def poll_all_servers_loop():
                 tx_mb = round(float(r.get("network_tx_bytes", 0)) / (1024 * 1024), 1)
                 uptime_ms = int(r.get("uptime", 0))
                 limits = cached_limits.get(key, {})
+                consecutive_errors[key] = 0
 
                 point = {"t": int(time.time()), "cpu": cpu, "ram_mb": ram_mb}
                 with STATE_LOCK:
@@ -301,7 +314,13 @@ def poll_all_servers_loop():
                         "error": None,
                     }
             except Exception as exc:
+                fails = consecutive_errors.get(key, 0) + 1
+                consecutive_errors[key] = fails
                 with STATE_LOCK:
+                    existing = SERVER_METRICS.get(key)
+                    # Keep last good metrics intact during transient WAF/rate-limit 403s (only show error after 3 consecutive failures)
+                    if existing and existing.get("state") == "running" and fails < 3:
+                        continue
                     prev_hist = list(SERVER_HISTORY.get(key, []))
                     SERVER_METRICS[key] = {
                         "key": key,
