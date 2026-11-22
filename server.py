@@ -33,6 +33,9 @@ MC_COLOR_RE = re.compile(r"§(?:#[0-9a-fA-F]{6}|.)")
 # In-memory rolling history & chat buffers
 SERVER_METRICS: dict[str, dict] = {}
 SERVER_HISTORY: dict[str, collections.deque] = {}
+SERVER_LIMITS: dict[str, dict] = {}
+LAST_NET_PING: dict = {}
+NET_PING_FAILS: int = 0
 CHAT_LOG: collections.deque = collections.deque(maxlen=250)
 RAW_CONSOLE_LOG: collections.deque = collections.deque(maxlen=300)
 WS_STATUS: dict[str, str] = {"survival": "disconnected"}
@@ -208,130 +211,62 @@ def fetch_server_limits(srv: dict) -> dict:
 
 
 def poll_all_servers_loop():
-    cached_limits: dict[str, dict] = {}
+    """Polls direct-TCP (mc_ping) servers every 5s. Pterodactyl servers receive live stats over WebSocket (zero HTTP polling)."""
     ping_peaks: dict[str, int] = {}
-    last_ptero_poll: dict[str, float] = {}
-    consecutive_errors: dict[str, int] = {}
     while True:
         cfg = load_config()
-        ptero_polled_this_cycle = False
         for srv in cfg.get("servers", []):
             key = srv["key"]
             mode = srv.get("mode", "pterodactyl")
-
-            if mode == "mc_ping":
-                mc_host = (srv.get("mc_host") or "").strip()
-                mc_port = int(srv.get("mc_port", 25565))
-                ping = ping_minecraft(mc_host, mc_port)
-                online_now = ping.get("players_online", 0)
-                ping_peaks[key] = max(ping_peaks.get(key, 0), online_now)
-                point = {"t": int(time.time()), "players": online_now, "latency_ms": ping.get("latency_ms") or 0}
-                with STATE_LOCK:
-                    hist = SERVER_HISTORY.setdefault(key, collections.deque(maxlen=60))
-                    hist.append(point)
-                    SERVER_METRICS[key] = {
-                        "key": key,
-                        "label": srv["label"],
-                        "mode": "mc_ping",
-                        "accent": srv.get("accent", "#f59e0b"),
-                        "configured": True,
-                        "state": "running" if ping.get("online") else "offline",
-                        "mc_address": f"{mc_host}:{mc_port}",
-                        "players_online": online_now,
-                        "players_max": ping.get("players_max", 0),
-                        "session_peak": ping_peaks[key],
-                        "latency_ms": ping.get("latency_ms"),
-                        "version": ping.get("version", ""),
-                        "history": list(hist),
-                        "error": None if ping.get("online") else ping.get("error"),
-                    }
+            if mode != "mc_ping":
+                api_key = (srv.get("api_key") or "").strip()
+                panel_url = (srv.get("panel_url") or "").strip()
+                server_id = (srv.get("server_id") or "").strip()
+                if not api_key or not panel_url or not server_id:
+                    with STATE_LOCK:
+                        SERVER_METRICS[key] = {
+                            "key": key,
+                            "label": srv["label"],
+                            "mode": "pterodactyl",
+                            "accent": srv.get("accent", "#38bdf8"),
+                            "configured": False,
+                            "state": "unconfigured",
+                            "message": "Paste your Ateex.Cloud Client API key in ⚙ Panel Settings to unlock live CPU/RAM graphs & Survival chat.",
+                        }
                 continue
 
-            api_key = (srv.get("api_key") or "").strip()
-            panel_url = (srv.get("panel_url") or "").strip()
-            server_id = (srv.get("server_id") or "").strip()
-
-            if not api_key or not panel_url or not server_id:
+            mc_host = (srv.get("mc_host") or "").strip()
+            mc_port = int(srv.get("mc_port", 25565))
+            ping = ping_minecraft(mc_host, mc_port)
+            if not ping.get("online"):
                 with STATE_LOCK:
-                    SERVER_METRICS[key] = {
-                        "key": key,
-                        "label": srv["label"],
-                        "mode": "pterodactyl",
-                        "accent": srv.get("accent", "#38bdf8"),
-                        "configured": False,
-                        "state": "unconfigured",
-                        "message": "Paste your Ateex.Cloud Client API key in ⚙ Panel Settings to unlock CPU/RAM graphs & Survival live chat.",
-                    }
-                continue
-
-            # Poll Pterodactyl every 10s (and stagger consecutive servers by 1.2s to avoid Cloudflare/WAF 403 bursts)
-            now = time.time()
-            if now - last_ptero_poll.get(key, 0.0) < 10.0:
-                continue
-            if ptero_polled_this_cycle:
-                time.sleep(1.2)
-            ptero_polled_this_cycle = True
-            last_ptero_poll[key] = time.time()
-
-            if key not in cached_limits or not cached_limits[key].get("memory_limit_mb"):
-                cached_limits[key] = fetch_server_limits(srv)
-
-            try:
-                res = ptero_request(panel_url, api_key, f"/api/client/servers/{server_id}/resources")
-                attrs = res.get("attributes", {})
-                r = attrs.get("resources", {})
-                state = attrs.get("current_state", "unknown")
-                cpu = round(float(r.get("cpu_absolute", 0.0)), 1)
-                ram_mb = round(float(r.get("memory_bytes", 0)) / (1024 * 1024), 1)
-                disk_gb = round(float(r.get("disk_bytes", 0)) / (1024 * 1024 * 1024), 2)
-                rx_mb = round(float(r.get("network_rx_bytes", 0)) / (1024 * 1024), 1)
-                tx_mb = round(float(r.get("network_tx_bytes", 0)) / (1024 * 1024), 1)
-                uptime_ms = int(r.get("uptime", 0))
-                limits = cached_limits.get(key, {})
-                consecutive_errors[key] = 0
-
-                point = {"t": int(time.time()), "cpu": cpu, "ram_mb": ram_mb}
-                with STATE_LOCK:
-                    hist = SERVER_HISTORY.setdefault(key, collections.deque(maxlen=60))
-                    hist.append(point)
-                    SERVER_METRICS[key] = {
-                        "key": key,
-                        "label": srv["label"],
-                        "mode": "pterodactyl",
-                        "accent": srv.get("accent", "#38bdf8"),
-                        "configured": True,
-                        "state": state,
-                        "cpu": cpu,
-                        "cpu_limit": limits.get("cpu_limit_pct", 0),
-                        "ram_mb": ram_mb,
-                        "ram_limit_mb": limits.get("memory_limit_mb", 0),
-                        "disk_gb": disk_gb,
-                        "disk_limit_gb": round(limits.get("disk_limit_mb", 0) / 1024.0, 1),
-                        "rx_mb": rx_mb,
-                        "tx_mb": tx_mb,
-                        "uptime_sec": uptime_ms // 1000,
-                        "history": list(hist),
-                        "error": None,
-                    }
-            except Exception as exc:
-                fails = consecutive_errors.get(key, 0) + 1
-                consecutive_errors[key] = fails
-                with STATE_LOCK:
-                    existing = SERVER_METRICS.get(key)
-                    # Keep last good metrics intact during transient WAF/rate-limit 403s (only show error after 3 consecutive failures)
-                    if existing and existing.get("state") == "running" and fails < 3:
+                    prev = SERVER_METRICS.get(key)
+                    if prev and prev.get("state") == "running" and prev.get("_fails", 0) < 2:
+                        prev["_fails"] = prev.get("_fails", 0) + 1
                         continue
-                    prev_hist = list(SERVER_HISTORY.get(key, []))
-                    SERVER_METRICS[key] = {
-                        "key": key,
-                        "label": srv["label"],
-                        "mode": "pterodactyl",
-                        "accent": srv.get("accent", "#38bdf8"),
-                        "configured": True,
-                        "state": "error",
-                        "error": str(exc),
-                        "history": prev_hist,
-                    }
+            online_now = ping.get("players_online", 0)
+            ping_peaks[key] = max(ping_peaks.get(key, 0), online_now)
+            point = {"t": int(time.time()), "players": online_now, "latency_ms": ping.get("latency_ms") or 0}
+            with STATE_LOCK:
+                hist = SERVER_HISTORY.setdefault(key, collections.deque(maxlen=60))
+                hist.append(point)
+                SERVER_METRICS[key] = {
+                    "key": key,
+                    "label": srv["label"],
+                    "mode": "mc_ping",
+                    "accent": srv.get("accent", "#f59e0b"),
+                    "configured": True,
+                    "state": "running" if ping.get("online") else "offline",
+                    "mc_address": f"{mc_host}:{mc_port}",
+                    "players_online": online_now,
+                    "players_max": ping.get("players_max", 0),
+                    "session_peak": ping_peaks[key],
+                    "latency_ms": ping.get("latency_ms"),
+                    "version": ping.get("version", ""),
+                    "history": list(hist),
+                    "error": None if ping.get("online") else ping.get("error"),
+                    "_fails": 0,
+                }
         time.sleep(5)
 
 
@@ -397,9 +332,14 @@ def _is_chat_line(line: str) -> bool:
     return False
 
 
-def _console_ws_worker(srv: dict, stop_event: threading.Event):
+def _console_ws_worker(srv: dict, stop_event: threading.Event, start_delay: float = 0.0):
     key = srv["key"]
     label = srv["label"]
+    stream_chat = bool(srv.get("stream_chat", False))
+    last_hist_at = 0.0
+    if start_delay > 0:
+        stop_event.wait(start_delay)
+
     while not stop_event.is_set():
         api_key = (srv.get("api_key") or "").strip()
         panel_url = (srv.get("panel_url") or "").strip()
@@ -410,6 +350,9 @@ def _console_ws_worker(srv: dict, stop_event: threading.Event):
             continue
         try:
             WS_STATUS[key] = "connecting"
+            if key not in SERVER_LIMITS or not SERVER_LIMITS[key].get("memory_limit_mb"):
+                SERVER_LIMITS[key] = fetch_server_limits(srv)
+                time.sleep(0.6)
             ws_info = ptero_request(panel_url, api_key, f"/api/client/servers/{server_id}/websocket")
             token = ws_info["data"]["token"]
             ws_url = ws_info["data"]["socket"]
@@ -462,11 +405,55 @@ def _console_ws_worker(srv: dict, stop_event: threading.Event):
                 args = msg.get("args", [])
                 if ev == "auth success":
                     WS_STATUS[key] = "connected"
-                    _ws_send_frame(sock, json.dumps({"event": "send logs", "args": [None]}))
+                    _ws_send_frame(sock, json.dumps({"event": "send stats", "args": [None]}))
+                    if stream_chat:
+                        _ws_send_frame(sock, json.dumps({"event": "send logs", "args": [None]}))
                 elif ev == "token expiring":
                     refreshed = ptero_request(panel_url, api_key, f"/api/client/servers/{server_id}/websocket")
                     _ws_send_frame(sock, json.dumps({"event": "auth", "args": [refreshed["data"]["token"]]}))
-                elif ev == "console output" and args:
+                elif ev == "stats" and args:
+                    st = json.loads(args[0]) if isinstance(args[0], str) else args[0]
+                    cpu = round(float(st.get("cpu_absolute", 0.0)), 1)
+                    ram_mb = round(float(st.get("memory_bytes", 0)) / (1024 * 1024), 1)
+                    ram_lim_ws = round(float(st.get("memory_limit_bytes", 0)) / (1024 * 1024), 1)
+                    disk_gb = round(float(st.get("disk_bytes", 0)) / (1024 * 1024 * 1024), 2)
+                    net_obj = st.get("network", {}) or {}
+                    rx_mb = round(float(net_obj.get("rx_bytes", 0)) / (1024 * 1024), 1)
+                    tx_mb = round(float(net_obj.get("tx_bytes", 0)) / (1024 * 1024), 1)
+                    uptime_ms = int(st.get("uptime", 0))
+                    state = st.get("state", "running")
+                    limits = SERVER_LIMITS.get(key, {})
+                    ram_limit_mb = limits.get("memory_limit_mb") or ram_lim_ws
+                    now_t = time.time()
+                    with STATE_LOCK:
+                        hist = SERVER_HISTORY.setdefault(key, collections.deque(maxlen=60))
+                        if now_t - last_hist_at >= 4.0 or not hist:
+                            hist.append({"t": int(now_t), "cpu": cpu, "ram_mb": ram_mb})
+                            last_hist_at = now_t
+                        SERVER_METRICS[key] = {
+                            "key": key,
+                            "label": label,
+                            "mode": "pterodactyl",
+                            "accent": srv.get("accent", "#38bdf8"),
+                            "configured": True,
+                            "state": state,
+                            "cpu": cpu,
+                            "cpu_limit": limits.get("cpu_limit_pct", 0),
+                            "ram_mb": ram_mb,
+                            "ram_limit_mb": ram_limit_mb,
+                            "disk_gb": disk_gb,
+                            "disk_limit_gb": round(limits.get("disk_limit_mb", 0) / 1024.0, 1),
+                            "rx_mb": rx_mb,
+                            "tx_mb": tx_mb,
+                            "uptime_sec": uptime_ms // 1000,
+                            "history": list(hist),
+                            "error": None,
+                        }
+                elif ev == "status" and args:
+                    with STATE_LOCK:
+                        if key in SERVER_METRICS:
+                            SERVER_METRICS[key]["state"] = str(args[0])
+                elif ev == "console output" and args and stream_chat:
                     for raw_line in str(args[0]).splitlines():
                         clean = _clean_line(raw_line)
                         if not clean:
@@ -479,10 +466,11 @@ def _console_ws_worker(srv: dict, stop_event: threading.Event):
                                 CHAT_LOG.append(entry)
             sock.close()
         except Exception as exc:
-            WS_STATUS[key] = f"error: {exc}"
-            with STATE_LOCK:
-                RAW_CONSOLE_LOG.append({"time": datetime.now().strftime("%H:%M:%S"), "server": label, "text": f"[WebSocket reconnecting: {exc}]"})
-            stop_event.wait(6)
+            WS_STATUS[key] = f"reconnecting ({exc})"
+            if stream_chat:
+                with STATE_LOCK:
+                    RAW_CONSOLE_LOG.append({"time": datetime.now().strftime("%H:%M:%S"), "server": label, "text": f"[WebSocket reconnecting: {exc}]"})
+            stop_event.wait(8)
 
 
 def restart_chat_streams():
@@ -490,12 +478,14 @@ def restart_chat_streams():
         ev.set()
     WS_STOP_EVENTS.clear()
     cfg = load_config()
+    delay = 0.0
     for srv in cfg.get("servers", []):
-        if srv.get("stream_chat"):
+        if srv.get("mode", "pterodactyl") == "pterodactyl":
             stop_ev = threading.Event()
             WS_STOP_EVENTS[srv["key"]] = stop_ev
-            t = threading.Thread(target=_console_ws_worker, args=(srv, stop_ev), daemon=True)
+            t = threading.Thread(target=_console_ws_worker, args=(srv, stop_ev, delay), daemon=True)
             t.start()
+            delay += 2.0
 
 
 # -----------------------------------------------------------------------------
@@ -529,11 +519,19 @@ class AdminHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/dashboard":
+            global LAST_NET_PING, NET_PING_FAILS
             cfg = load_config()
             net = cfg.get("network", {})
             mc = ping_minecraft(net.get("mc_host", "play.clashernetwork.fun"), int(net.get("mc_port", 25565)))
+            if mc.get("online"):
+                LAST_NET_PING = mc
+                NET_PING_FAILS = 0
+            else:
+                NET_PING_FAILS += 1
+                if LAST_NET_PING.get("online") and NET_PING_FAILS < 3:
+                    mc = LAST_NET_PING
             with STATE_LOCK:
-                servers = [SERVER_METRICS.get(s["key"], {"key": s["key"], "label": s["label"], "configured": False, "state": "loading"}) for s in cfg.get("servers", [])]
+                servers = [SERVER_METRICS.get(s["key"], {"key": s["key"], "label": s["label"], "mode": s.get("mode", "pterodactyl"), "configured": True, "state": "starting"}) for s in cfg.get("servers", [])]
                 chat = list(CHAT_LOG)[-120:]
                 raw = list(RAW_CONSOLE_LOG)[-150:]
             self._send_json({"network": mc, "servers": servers, "chat": chat, "console": raw, "ws_status": WS_STATUS.get("survival", "disconnected")})
