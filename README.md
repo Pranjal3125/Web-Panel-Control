@@ -1,15 +1,16 @@
 <div align="center">
 
-# Web Panel Control
+# Web Panel Control `v2.0.0`
 
-### Zero-Dependency Multi-Host Minecraft Network Admin Control Center
+### Zero-Dependency Real-Time Multi-Host Minecraft Network Control Center
 
-A lightweight, local-first real-time monitoring & control dashboard for multi-host Minecraft networks — combining **Pterodactyl Wings WebSocket live telemetry**, **24-hour SQLite metrics history**, **Smart Alerts + Discord Webhooks**, **direct 0-second-cache Minecraft TCP pings**, **3-tab live chat/console streams**, and **safe quick admin actions** in one unified dark UI.
+A local-first, modular observability and administration suite for multi-host Minecraft networks — built with **zero external dependencies** using Python's standard library, **Server-Sent Events (SSE) real-time push**, **RFC 6455 compliant Pterodactyl WebSockets**, **SQLite WAL 24-hour analytics & heatmaps**, **automated crash/lag/TPS log intelligence**, and **0-second-cache direct TCP pings**.
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Dependencies](https://img.shields.io/badge/External%20Deps-Zero-brightgreen)
-![Protocol](https://img.shields.io/badge/Protocol-MC%20SLP%20%2B%20RFC%206455%20WS-38bdf8)
-![Storage](https://img.shields.io/badge/History-SQLite%20WAL%2024h-0ea5e9)
+![Realtime](https://img.shields.io/badge/Realtime-SSE%20%2B%20RFC%206455%20WS-38bdf8)
+![Storage](https://img.shields.io/badge/Storage-SQLite%20WAL%2024h-0ea5e9)
+![Tests](https://img.shields.io/badge/Tests-unittest%20Passing-10b981)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 
 [Source](https://github.com/Pranjal3125/Web-Panel-Control) · [Issues](https://github.com/Pranjal3125/Web-Panel-Control/issues) · [Releases](https://github.com/Pranjal3125/Web-Panel-Control/releases)
@@ -18,44 +19,40 @@ A lightweight, local-first real-time monitoring & control dashboard for multi-ho
 
 ---
 
-## Features
+## What's New in v2.0.0
 
-- **Unified Multi-Host Monitoring**: Monitor servers hosted across completely different providers (e.g., Pterodactyl panels + Discord Game Servers / standalone hosts) on a single screen.
-- **Dual Monitoring Modes**:
-  - **`pterodactyl` mode (Pure WebSocket Streaming)**: Streams live **CPU %**, **RAM**, **Disk** (with automatic >80%/90% health warnings), **Uptime**, and **Network RX/TX** directly over Pterodactyl's native Wings WebSocket `stats` events — zero HTTP `/resources` polling and zero WAF/Cloudflare rate-limit `403` errors.
-  - **`mc_ping` mode**: Zero-API-key **direct Minecraft Server List Ping (TCP SLP)** every 5 seconds for real-time player counts, direct ping latency (`ms`), session peak, and live player graphs.
-- **24-Hour SQLite Metrics History & Interactive Graphs**:
-  - Built-in `sqlite3` (WAL mode) recorder stores snapshots every 30 seconds in `metrics_history.db` (auto-pruned at 24h) with **Uptime %** tracking.
-  - Switch graphs between **`Live | 15m | 1h | 6h | 24h`** in one click.
-  - Hover over any canvas graph to inspect exact timestamped values via floating tooltips.
-- **Smart Alerts & Optional Discord Webhook**:
-  - Live **Alerts Panel** flags server offline/crash transitions, CPU/Disk threshold spikes, and new All-Time Peak records.
-  - Optional **Discord Webhook** integration (configurable in **⚙ Panel Settings**) with automatic 5-minute cooldown to prevent spam.
-- **3-Tab Live Chat & Console Stream**:
-  - Pure-Python RFC 6455 TLS WebSocket clients stream **Survival Chat**, **Survival Console**, and **Proxy Console** simultaneously.
-  - Configurable **keyword highlighting** (e.g., `ANTICHEAT, ban, kick, ERROR, WARN`), instant search filter, and 1-click **`Export .txt`** log download.
-- **Safe Quick Admin Actions**:
-  - Safety-locked **Admin Actions** toggle prevents accidental clicks.
-  - When unlocked: send console commands directly to Survival or Proxy, run 1-click **Check TPS**, or trigger a confirmation-guarded **Restart** via Pterodactyl `/power`.
-- **Network Player Trend, Distribution Bar & All-Time Peak**:
-  - Top-level **Network Player Trend** chart + **Live Player Distribution** bar across all nodes, with atomic **All-Time Peak** persistence in `clasher_peak_stats.json`.
-- **Zero External Dependencies & Local-First Security**:
-  - Runs strictly on `127.0.0.1:8766` using only the Python standard library (`sqlite3`, `socket`, `ssl`, `http.server`, `urllib`, `struct`, `json`). Your `panel_config.json`, `metrics_history.db`, and `clasher_peak_stats.json` stay 100% local and are `.gitignore`d.
+- **Modular Zero-Dependency Architecture (`wpc/`)**: Refactored into clean, unit-tested modules (`config.py`, `mc_ping.py`, `ws_client.py`, `storage.py`, `diagnostics.py`, `alerts.py`, `hub.py`) with `server.py` as the drop-in entrypoint.
+- **Real-Time Server-Sent Events (`/api/stream`)**: Live chat, console lines, CPU/RAM stats, and alerts push to the browser in **<50ms** instead of waiting for polling intervals.
+- **Full RFC 6455 WebSocket Client**:
+  - Leftover-buffer safe HTTP `101` handshake + `Sec-WebSocket-Accept` verification.
+  - Fragmented multi-frame reassembly (`FIN=0` + continuation `0x00`) with interleaved control frames.
+  - Automatic masked `Pong` replies + client heartbeat + jittered exponential backoff (`2s → 30s`, polite `20s → 120s` on HTTP 403/429 WAF).
+  - **WebSocket-First Commands & Power Actions**: Sends `send command` and `set state` directly over the authenticated Wings WebSocket (bypassing panel HTTP rate limits), with automatic HTTP fallback.
+  - **Direct TCP Liveness Fallback**: If a Pterodactyl node's web panel is temporarily unreachable or rate-limited (`403`), displays live Direct TCP reachability while backing off politely.
+- **Smart Log Intelligence (`wpc/diagnostics.py`)**:
+  - Automatic **TPS parsing** from Paper/Spigot/Spark console output (shown as live TPS pill on server cards).
+  - **Crash & Hang Diagnostics**: Auto-detects `OutOfMemoryError`, `Watchdog` freezes, `StackOverflowError`, `Can't keep up!` lag spikes, and anti-cheat triggers.
+  - **Live Player Activity & Staff Command Audit**: Tracks player joins, leaves, Velocity server switches, and admin/staff commands (persisted across restarts).
+- **Peak-Preserving SQLite Analytics & 24h Peak Hours Heatmap**:
+  - Persistent WAL-mode SQLite store with batched 30s writes and peak-preserving bucket downsampling (`Live | 15m | 1h | 6h | 24h`) so brief spikes are never hidden.
+  - Built-in **24-Hour Peak Hours Heatmap** highlighting your network's busiest hours.
+- **Executive Zero-Flicker UI**:
+  - In-place DOM reconciliation (never destroys cards/canvases on refresh), **drag-and-drop server card reordering**, **vertical crosshair hover guides**, **multi-series chart toggles** (`CPU+RAM / CPU / RAM`, `+ Ping ms`), **`Ctrl+K` Command Palette**, **↑/↓ terminal command history**, **Quick Macro chips**, **Regex + Severity log filtering**, **Web Audio synthesized chimes**, **Browser Desktop Notifications**, and **Test Discord Webhook** button.
+
+---
 
 ## Quick Start
 
 ### Requirements
-- Python **3.10+** (no `pip install` needed!)
+- Python **3.10+** (zero `pip install` needed)
 
 ### Run on Windows
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Pranjal3125/Web-Panel-Control.git
-   cd Web-Panel-Control
-   ```
-2. Double-click **`start.bat`** (or run `python server.py`).
-3. Your browser opens automatically at `http://127.0.0.1:8766/`.
-4. Click **⚙ Panel Settings** in the top-right to enter your Pterodactyl Panel URL, Server IDs, Client API keys, Discord Webhook URL, alert thresholds, and highlight keywords.
+```bash
+git clone https://github.com/Pranjal3125/Web-Panel-Control.git
+cd Web-Panel-Control
+start.bat
+```
+Your browser opens automatically at `http://127.0.0.1:8766/`. Open **⚙ Settings** to configure your network, Discord Webhook (with 1-click **⚡ Send Test Alert**), and add/edit Pterodactyl or direct-TCP `mc_ping` servers.
 
 ### Run on Linux / macOS
 ```bash
@@ -63,59 +60,45 @@ chmod +x start.sh
 ./start.sh
 ```
 
-## Configuration
-
-On first launch, `server.py` automatically copies `panel_config.example.json` to `panel_config.json` (which is ignored by Git). You can edit it via the in-app **⚙ Panel Settings** modal or directly in `panel_config.json`:
-
-```json
-{
-  "network": {
-    "name": "Clasher Network",
-    "mc_host": "play.clashernetwork.fun",
-    "mc_port": 25565
-  },
-  "alerts": {
-    "discord_webhook": "",
-    "cpu_percent_threshold": 95,
-    "disk_percent_threshold": 90,
-    "highlight_keywords": "ANTICHEAT,failed,ban,kick,ERROR,WARN,crash"
-  },
-  "servers": [
-    {
-      "key": "proxy",
-      "label": "Proxy (Velocity)",
-      "mode": "pterodactyl",
-      "panel_url": "https://panel.example.com",
-      "server_id": "PROXY_SERVER_ID",
-      "api_key": "ptlc_...",
-      "stream_chat": false,
-      "accent": "#38bdf8"
-    },
-    {
-      "key": "boxpvp",
-      "label": "BoxPvP",
-      "mode": "mc_ping",
-      "mc_host": "boxpvp.example.com",
-      "mc_port": 25565,
-      "stream_chat": false,
-      "accent": "#f59e0b"
-    }
-  ]
-}
+### Run Automated Test Suite
+```bash
+python -m unittest discover -s tests -v
 ```
+
+---
 
 ## Architecture
 
-| Component | Role |
+| Module | Responsibility |
 |---|---|
-| `server.py` | Local HTTP server (`127.0.0.1:8766`), SQLite WAL 24h history engine, Smart Alert + Discord Webhook dispatcher, pure-Python MC SLP TCP pinger, and pure-Python RFC 6455 TLS WebSocket stats & console streamer |
-| `index.html` | Single-file dark SaaS dashboard with high-DPI interactive Bezier graphs + hover tooltips, timeframe switcher, Network Player Trend, Alerts panel, 3-tab console + `.txt` export, unlockable Admin Actions, and settings modal |
-| `panel_config.example.json` | Sanitized multi-host configuration template (copied to local `panel_config.json` on first run) |
+| `server.py` | Local `127.0.0.1:8766` HTTP + SSE (`/api/stream`) server, REST API, graceful shutdown |
+| `wpc/config.py` | Cached thread-safe `ConfigStore` & atomic `PeakStore` (`clasher_peak_stats.json`) |
+| `wpc/mc_ping.py` | Pure-Python Minecraft Java TCP SLP client (protocol 767, 0s cache, JSON MOTD parser) |
+| `wpc/ws_client.py` | Pure-Python RFC 6455 TLS WebSocket client (fragmentation, Ping/Pong, leftover-safe handshake) |
+| `wpc/storage.py` | Persistent SQLite WAL `MetricsStore` (batched writes, peak-preserving downsampling, events, 24h heatmap) |
+| `wpc/diagnostics.py` | Real-time `LogAnalyzer` (TPS parser, OOM/Watchdog/Lag detector, player activity & command audit) |
+| `wpc/alerts.py` | Cooldown-protected `AlertManager` + async Discord Webhook embeds + live webhook tester |
+| `wpc/hub.py` | `PanelController` & SSE `EventBus` coordinating parallel TCP polls, WS workers, and snapshots |
+| `index.html` | Single-file zero-CDN dark observability dashboard with interactive canvases & `Ctrl+K` palette |
+| `tests/test_wpc.py` | End-to-end `unittest` suite with mock MC SLP server, mock RFC 6455 WS server, SQLite & SSE tests |
 
-## Security Notes
+---
 
-- The server binds exclusively to `127.0.0.1` (localhost) — never exposed to the public internet.
-- `panel_config.json`, `clasher_peak_stats.json`, and `metrics_history.db*` are excluded via `.gitignore` so API keys, webhooks, and local stats are never committed.
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+|---|---|
+| `Ctrl+K` / `Cmd+K` | Open Quick Command Palette |
+| `1` – `4` | Switch live chat / console stream tabs |
+| `↑` / `↓` (in command input) | Browse terminal command history |
+| `Esc` | Close active modal or palette |
+
+---
+
+## Security & Privacy
+
+- Binds strictly to `127.0.0.1` (localhost only).
+- `panel_config.json`, `clasher_peak_stats.json`, and `metrics_history.db*` are `.gitignore`d so API keys, Discord Webhooks, and runtime data are never committed.
 
 ## License
 

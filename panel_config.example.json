@@ -8,7 +8,18 @@
     "discord_webhook": "",
     "cpu_percent_threshold": 95,
     "disk_percent_threshold": 90,
-    "highlight_keywords": ["hacker", "hack", "scam", "dupe", "lag", "admin", "staff"]
+    "highlight_keywords": [
+      "ANTICHEAT",
+      "hacker",
+      "hack",
+      "scam",
+      "dupe",
+      "lag",
+      "admin",
+      "staff",
+      "ERROR",
+      "WARN"
+    ]
   },
   "servers": [
     {

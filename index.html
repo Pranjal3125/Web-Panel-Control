@@ -3,297 +3,564 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Web Panel Control • Clasher Network</title>
+  <title>Web Panel Control v2.0 • Clasher Network</title>
   <style>
     :root {
-      --bg: #070b14;
-      --surface: rgba(17, 24, 39, 0.88);
-      --surface-solid: #111827;
-      --surface-2: #0b1120;
+      --bg: #050811;
+      --surface: rgba(15, 23, 42, 0.84);
+      --surface-solid: #0f172a;
+      --surface-2: #080d1a;
+      --surface-3: #131d33;
       --border: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(148, 163, 184, 0.25);
+      --border-strong: rgba(148, 163, 184, 0.28);
       --text: #f8fafc;
       --muted: #94a3b8;
+      --dim: #64748b;
       --green: #10b981;
       --gold: #f59e0b;
       --cyan: #38bdf8;
       --purple: #a855f7;
       --red: #ef4444;
+      --blue: #2563eb;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.14), transparent 70%),
-        radial-gradient(ellipse 60% 35% at 85% 20%, rgba(168, 85, 247, 0.08), transparent 65%),
+        radial-gradient(ellipse 85% 42% at 50% -12%, rgba(56, 189, 248, 0.15), transparent 72%),
+        radial-gradient(ellipse 55% 32% at 90% 15%, rgba(168, 85, 247, 0.10), transparent 65%),
+        radial-gradient(ellipse 50% 35% at 10% 85%, rgba(16, 185, 129, 0.06), transparent 65%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 18px;
+      padding: 16px;
       -webkit-font-smoothing: antialiased;
     }
-    .container { max-width: 1420px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.38); }
 
-    /* Top Header */
+    .container { max-width: 1460px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+    /* Top Control Header */
     .topbar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
-      background: var(--surface); backdrop-filter: blur(12px);
-      border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 16px; padding: 13px 18px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.42);
     }
     .brand { display: flex; align-items: center; gap: 12px; }
-    .brand img { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--surface-2); }
-    .brand h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
-    .brand .sub { font-size: 12px; color: var(--cyan); font-family: ui-monospace, monospace; display: flex; align-items: center; gap: 7px; margin-top: 2px; }
-    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); display: inline-block; animation: pulse 2s infinite; }
-    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .brand img {
+      width: 46px; height: 46px; border-radius: 12px; border: 1px solid var(--border-strong);
+      background: var(--surface-2); object-fit: cover;
+    }
+    .brand-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.25px; }
+    .ver-tag {
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: rgba(56,189,248,0.14); color: var(--cyan); border: 1px solid rgba(56,189,248,0.3);
+      font-family: ui-monospace, monospace;
+    }
+    .brand .sub {
+      font-size: 11.5px; color: var(--muted); font-family: ui-monospace, monospace;
+      display: flex; align-items: center; gap: 7px; margin-top: 3px; flex-wrap: wrap;
+    }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+      box-shadow: 0 0 8px var(--green); display: inline-block; animation: pulse 2s infinite;
+    }
+    .live-dot.warn { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+    .live-dot.offline { background: var(--red); box-shadow: 0 0 8px var(--red); animation: none; }
+    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.88); } }
 
-    .kpis { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
-    .kpi { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 8px 13px; min-width: 112px; }
-    .kpi .k-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600; }
-    .kpi .k-val { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .kpis { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .kpi {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px;
+      padding: 7px 12px; min-width: 104px; transition: border-color 0.2s ease;
+    }
+    .kpi:hover { border-color: var(--border-strong); }
+    .kpi .k-lbl { font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.65px; font-weight: 700; }
+    .kpi .k-val { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 1px; }
+    .kpi .k-sub { font-size: 9.5px; color: var(--dim); margin-top: 1px; }
 
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .btn {
-      background: rgba(30, 41, 59, 0.85); color: var(--text); border: 1px solid var(--border-strong);
-      border-radius: 9px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
-      transition: all 0.15s ease;
+      background: rgba(30, 41, 59, 0.86); color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 9px; padding: 7px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s ease;
+      white-space: nowrap;
     }
     .btn:hover:not(:disabled) { background: #334155; transform: translateY(-1px); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
     .btn.primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); border-color: #3b82f6; }
-    .btn.danger { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+    .btn.primary:hover:not(:disabled) { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    .btn.active-toggle { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.5); color: #6ee7b7; }
+    .btn.danger { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
     .btn.danger:hover:not(:disabled) { background: rgba(239,68,68,0.3); }
+    .btn.warn-btn { background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.45); color: #fcd34d; }
+    .btn.sm { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
+    .kbd {
+      font-size: 10px; font-family: ui-monospace, monospace; background: rgba(15,23,42,0.85);
+      border: 1px solid var(--border-strong); border-radius: 5px; padding: 1px 5px; color: var(--muted);
+    }
 
-    /* Timeframe & Network Overview Row */
-    .overview-row { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; }
-    @media (max-width: 960px) { .overview-row { grid-template-columns: 1fr; } }
+    /* Overview Analytics Row */
+    .overview-row { display: grid; grid-template-columns: 1.45fr 1fr; gap: 14px; }
+    @media (max-width: 1020px) { .overview-row { grid-template-columns: 1fr; } }
 
     .panel-box {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      background: var(--surface); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 16px;
       padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.28);
     }
-    .range-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .tabs { display: flex; gap: 4px; background: var(--surface-2); padding: 3px; border-radius: 9px; border: 1px solid var(--border); }
-    .tab { background: transparent; color: var(--muted); border: none; border-radius: 6px; padding: 4px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
-    .tab.active { background: #1d4ed8; color: white; }
+    .range-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tabs {
+      display: inline-flex; gap: 3px; background: var(--surface-2); padding: 3px;
+      border-radius: 9px; border: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .tab {
+      background: transparent; color: var(--muted); border: none; border-radius: 6px;
+      padding: 4px 9px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; transition: all 0.14s ease;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { background: #1d4ed8; color: white; box-shadow: 0 2px 8px rgba(37,99,235,0.4); }
+    .badge-cnt {
+      font-size: 10px; background: rgba(239,68,68,0.24); color: #fca5a5;
+      border-radius: 999px; padding: 0 5px; font-weight: 700; min-width: 16px; text-align: center;
+    }
 
-    .dist-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; font-weight: 600; }
+    .dist-legend { display: flex; flex-wrap: wrap; gap: 11px; font-size: 12px; font-weight: 600; }
     .dist-legend span { display: inline-flex; align-items: center; gap: 5px; }
     .swatch { width: 8px; height: 8px; border-radius: 3px; display: inline-block; }
     .dist-track { height: 9px; border-radius: 999px; background: var(--surface-2); overflow: hidden; display: flex; border: 1px solid var(--border); }
     .dist-seg { height: 100%; transition: width 0.5s ease; }
 
-    /* Alerts list */
-    .alerts-list { display: flex; flex-direction: column; gap: 6px; max-height: 112px; overflow-y: auto; font-size: 12px; }
-    .alert-item {
-      display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 8px;
-      background: var(--surface-2); border-left: 3px solid var(--cyan);
+    /* Intelligence Lists (Alerts / Diagnostics / Activity / Heatmap) */
+    .intel-feed { display: flex; flex-direction: column; gap: 6px; height: 138px; overflow-y: auto; font-size: 12px; padding-right: 2px; }
+    .intel-item {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+      padding: 6px 9px; border-radius: 8px; background: var(--surface-2); border-left: 3px solid var(--cyan);
     }
-    .alert-item.danger { border-left-color: var(--red); }
-    .alert-item.warn { border-left-color: var(--gold); }
-    .alert-item.success { border-left-color: var(--green); }
+    .intel-item.danger { border-left-color: var(--red); background: rgba(239,68,68,0.06); }
+    .intel-item.warn { border-left-color: var(--gold); background: rgba(245,158,11,0.06); }
+    .intel-item.success { border-left-color: var(--green); background: rgba(16,185,129,0.06); }
+    .intel-item.purple { border-left-color: var(--purple); }
+    .intel-time { color: var(--dim); font-family: ui-monospace, monospace; font-size: 10.5px; white-space: nowrap; }
+    .empty-hint { color: var(--muted); font-size: 12px; padding: 14px 4px; text-align: center; }
 
-    /* 2x2 Server Grid */
+    /* Heatmap Canvas */
+    canvas.heat-chart { width: 100%; height: 132px; display: block; cursor: crosshair; }
+
+    /* Reorderable 2-Column Server Grid */
     .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+    @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
 
     .card {
       background: var(--surface); backdrop-filter: blur(10px);
       border: 1px solid var(--border); border-radius: 16px;
-      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      padding: 15px 16px; display: flex; flex-direction: column; gap: 11px;
       position: relative; overflow: hidden; box-shadow: 0 10px 28px rgba(0,0,0,0.3);
+      transition: border-color 0.2s ease, transform 0.15s ease, opacity 0.15s ease;
     }
+    .card:hover { border-color: var(--border-strong); }
+    .card.dragging { opacity: 0.45; transform: scale(0.99); }
+    .card.drag-over { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(56,189,248,0.3); }
     .card::before {
       content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
       background: linear-gradient(90deg, var(--accent, var(--cyan)), transparent 85%);
     }
-    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .card-title { font-size: 15px; font-weight: 700; }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .card-head-left { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+    .drag-handle {
+      color: var(--dim); cursor: grab; user-select: none; font-size: 14px; padding: 2px 3px;
+      border-radius: 5px; line-height: 1; margin-top: 1px;
+    }
+    .drag-handle:hover { color: var(--text); background: rgba(148,163,184,0.12); }
+    .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
     .card-sub { font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; margin-top: 2px; }
+    .card-head-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
     .pill {
-      font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
-      text-transform: uppercase; letter-spacing: 0.6px; display: inline-flex; align-items: center; gap: 5px;
+      font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.55px; display: inline-flex; align-items: center; gap: 5px;
+      white-space: nowrap;
     }
     .pill.running { background: rgba(16,185,129,0.14); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
     .pill.offline, .pill.error { background: rgba(239,68,68,0.14); color: var(--red); border: 1px solid rgba(239,68,68,0.35); }
-    .pill.unconfigured, .pill.starting { background: rgba(245,158,11,0.14); color: var(--gold); border: 1px solid rgba(245,158,11,0.35); }
+    .pill.unconfigured, .pill.starting, .pill.reconnecting { background: rgba(245,158,11,0.14); color: var(--gold); border: 1px solid rgba(245,158,11,0.35); }
+    .pill.tps-good { background: rgba(16,185,129,0.14); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+    .pill.tps-warn { background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+    .pill.tps-bad { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
 
     .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     @media (max-width: 600px) { .stat-row { grid-template-columns: repeat(2, 1fr); } }
-    .stat-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; display: flex; flex-direction: column; gap: 3px; }
-    .stat-box .s-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+    .stat-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 10px; display: flex; flex-direction: column; gap: 2px;
+    }
+    .stat-box .s-lbl { font-size: 9.5px; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.45px; }
     .stat-box .s-val { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .stat-box .s-sub { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .mini-bar { height: 4px; border-radius: 999px; background: rgba(255,255,255,0.06); overflow: hidden; margin-top: 2px; }
+    .stat-box .s-sub { font-size: 10px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-bar { height: 4px; border-radius: 999px; background: rgba(255,255,255,0.06); overflow: hidden; margin-top: 3px; }
     .mini-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
     .warn { color: var(--gold) !important; }
     .danger { color: var(--red) !important; }
+    .good { color: var(--green) !important; }
 
-    .chart-wrap { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 9px 11px; position: relative; }
-    .chart-legend { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-    canvas.srv-chart { width: 100%; height: 104px; display: block; cursor: crosshair; }
-    canvas.net-chart { width: 100%; height: 74px; display: block; cursor: crosshair; }
+    .chart-wrap { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 8px 10px; position: relative; }
+    .chart-legend { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); margin-bottom: 4px; flex-wrap: wrap; }
+    .chart-opts { display: inline-flex; gap: 4px; align-items: center; }
+    .chip {
+      font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 6px;
+      background: rgba(30,41,59,0.7); color: var(--muted); border: 1px solid var(--border);
+      cursor: pointer; transition: all 0.14s ease;
+    }
+    .chip:hover { color: var(--text); border-color: var(--border-strong); }
+    .chip.active { background: rgba(56,189,248,0.18); color: var(--cyan); border-color: rgba(56,189,248,0.45); }
+    canvas.srv-chart { width: 100%; height: 106px; display: block; cursor: crosshair; }
+    canvas.net-chart { width: 100%; height: 84px; display: block; cursor: crosshair; }
 
     /* Floating hover tooltip */
     #graphTooltip {
-      position: fixed; pointer-events: none; z-index: 100; display: none;
-      background: rgba(15, 23, 42, 0.96); border: 1px solid var(--border-strong);
-      border-radius: 8px; padding: 6px 10px; font-size: 11px; font-family: ui-monospace, monospace;
-      color: var(--text); box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      position: fixed; pointer-events: none; z-index: 200; display: none;
+      background: rgba(8, 13, 26, 0.96); border: 1px solid var(--border-strong);
+      border-radius: 9px; padding: 7px 11px; font-size: 11.5px; font-family: ui-monospace, monospace;
+      color: var(--text); box-shadow: 0 12px 30px rgba(0,0,0,0.6); min-width: 140px;
     }
 
-    /* Live Chat & Console Panel */
-    .chat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    /* Live Terminal & Admin Command Deck */
+    .chat-card {
+      background: var(--surface); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 16px; padding: 15px 16px;
+      display: flex; flex-direction: column; gap: 10px; box-shadow: 0 12px 32px rgba(0,0,0,0.32);
+    }
     .chat-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .chat-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .chat-controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
     input[type="text"], input[type="password"], input[type="number"], select {
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
       border-radius: 8px; padding: 6px 10px; font-size: 12px; outline: none;
     }
-    input:focus, select:focus { border-color: var(--cyan); }
+    input:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(56,189,248,0.15); }
     .chat-feed {
-      background: #060911; border: 1px solid var(--border); border-radius: 11px;
-      height: 300px; overflow-y: auto; padding: 10px 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; line-height: 1.6;
+      background: #04070e; border: 1px solid var(--border); border-radius: 11px;
+      height: 310px; overflow-y: auto; padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.2px; line-height: 1.62;
     }
-    .chat-line { padding: 2px 6px; border-radius: 5px; word-break: break-word; }
-    .chat-line.flagged { background: rgba(245, 158, 11, 0.14); border-left: 3px solid var(--gold); }
-    .chat-time { color: #64748b; margin-right: 8px; }
-    .chat-srv { color: var(--green); margin-right: 8px; font-weight: 700; }
+    .chat-line { padding: 2px 7px; border-radius: 5px; word-break: break-word; border-left: 3px solid transparent; }
+    .chat-line.flagged { background: rgba(245, 158, 11, 0.14); border-left-color: var(--gold); }
+    .chat-line.sev-critical { background: rgba(239, 68, 68, 0.18); border-left-color: var(--red); color: #fecaca; }
+    .chat-line.sev-error { background: rgba(239, 68, 68, 0.10); border-left-color: #f87171; }
+    .chat-line.sev-anticheat { background: rgba(245, 158, 11, 0.14); border-left-color: var(--gold); }
+    .chat-line.sev-warn { background: rgba(234, 179, 8, 0.08); border-left-color: #eab308; }
+    .chat-time { color: var(--dim); margin-right: 8px; user-select: none; }
+    .chat-srv { color: var(--green); margin-right: 8px; font-weight: 700; user-select: none; }
     .chat-srv.proxy { color: var(--cyan); }
-    .cmd-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .cmd-bar input[type="text"] { flex: 1; min-width: 220px; }
 
-    /* Modal */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .cmd-deck {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 10px 12px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .cmd-deck.armed { border-color: rgba(245, 158, 11, 0.55); box-shadow: 0 0 0 1px rgba(245,158,11,0.2); }
+    .cmd-bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .cmd-bar input[type="text"] { flex: 1; min-width: 220px; font-family: ui-monospace, monospace; }
+    .macro-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11px; color: var(--muted); }
+
+    /* Modals & Command Palette */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 15, 0.78); backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
     .modal-backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 740px; max-height: 90vh; overflow-y: auto; background: var(--surface-solid); border: 1px solid var(--border-strong); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
-    .srv-cfg { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 12px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .srv-cfg h3 { grid-column: 1 / -1; font-size: 13px; color: var(--cyan); }
+    .modal {
+      width: 100%; max-width: 780px; max-height: 90vh; overflow-y: auto;
+      background: var(--surface-solid); border: 1px solid var(--border-strong);
+      border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    }
+    .modal.compact { max-width: 460px; }
+    .srv-cfg {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px;
+    }
+    @media (max-width: 600px) { .srv-cfg { grid-template-columns: 1fr; } }
+    .srv-cfg-head {
+      grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .srv-cfg h3 { font-size: 13px; color: var(--cyan); }
     .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.full { grid-column: 1 / -1; }
     .field label { font-size: 11px; color: var(--muted); }
+
+    /* Command Palette */
+    .palette { max-width: 540px; padding: 14px; gap: 8px; }
+    .palette input { width: 100%; padding: 10px 12px; font-size: 13.5px; }
+    .palette-list { display: flex; flex-direction: column; gap: 4px; max-height: 300px; overflow-y: auto; }
+    .palette-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 11px; border-radius: 8px; cursor: pointer; font-size: 12.5px;
+      background: var(--surface-2); border: 1px solid transparent;
+    }
+    .palette-item:hover, .palette-item.selected { background: var(--surface-3); border-color: var(--cyan); }
+
+    /* Toast Container */
+    #toastContainer {
+      position: fixed; right: 18px; bottom: 18px; z-index: 250;
+      display: flex; flex-direction: column; gap: 8px; max-width: 360px;
+    }
+    .toast {
+      background: rgba(15, 23, 42, 0.96); border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--cyan); border-radius: 10px; padding: 10px 14px;
+      font-size: 12.5px; box-shadow: 0 10px 28px rgba(0,0,0,0.5);
+      animation: slideIn 0.2s ease;
+    }
+    .toast.success { border-left-color: var(--green); }
+    .toast.warn { border-left-color: var(--gold); }
+    .toast.danger { border-left-color: var(--red); }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
 <body>
   <div id="graphTooltip"></div>
+  <div id="toastContainer"></div>
 
   <div class="container">
+    <!-- Top Control Header -->
     <div class="topbar">
       <div class="brand">
         <img id="netIcon" alt="CN" />
         <div>
-          <h1>Web Panel Control • Clasher Network</h1>
-          <div class="sub"><span class="live-dot"></span><span id="netSub">play.clashernetwork.fun • connecting...</span></div>
+          <div class="brand-title-row">
+            <h1 id="brandTitle">Web Panel Control • Clasher Network</h1>
+            <span class="ver-tag" id="verTag">v2.0.0</span>
+          </div>
+          <div class="sub">
+            <span id="sseDot" class="live-dot"></span>
+            <span id="netSub">Connecting to local real-time stream...</span>
+          </div>
         </div>
       </div>
+
       <div class="kpis">
-        <div class="kpi"><div class="k-lbl">Total Online</div><div class="k-val" id="netPlayers" style="color: var(--green);">-- / --</div></div>
-        <div class="kpi"><div class="k-lbl">All-Time Peak</div><div class="k-val" id="netPeak" style="color: var(--gold);">81</div></div>
-        <div class="kpi"><div class="k-lbl">Network Ping</div><div class="k-val" id="netPing" style="color: var(--cyan);">-- ms</div></div>
-        <div class="kpi"><div class="k-lbl">24h Uptime</div><div class="k-val" id="netUptime" style="color: var(--purple);">100%</div></div>
+        <div class="kpi">
+          <div class="k-lbl">Total Online</div>
+          <div class="k-val" id="netPlayers" style="color: var(--green);">-- / --</div>
+          <div class="k-sub" id="netMotdSub">direct tcp</div>
+        </div>
+        <div class="kpi" id="peakKpi" title="All-Time Peak">
+          <div class="k-lbl">All-Time Peak</div>
+          <div class="k-val" id="netPeak" style="color: var(--gold);">81</div>
+          <div class="k-sub" id="netPeakAt">record</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl">Network Ping</div>
+          <div class="k-val" id="netPing" style="color: var(--cyan);">-- ms</div>
+          <div class="k-sub" id="netAvgPing">0s cache</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl">Uptime</div>
+          <div class="k-val" id="netUptime" style="color: var(--purple);">100%</div>
+          <div class="k-sub" id="netUptimeLbl">24h window</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl">Health</div>
+          <div class="k-val" id="healthScore" style="color: var(--green);">100</div>
+          <div class="k-sub" id="healthSub">all nominal</div>
+        </div>
       </div>
+
       <div class="actions">
+        <button class="btn" onclick="openPalette()" title="Quick Command Palette (Ctrl+K)">⌘ Palette <span class="kbd">Ctrl+K</span></button>
+        <button class="btn" id="soundBtn" onclick="toggleSound()" title="Synthesized Sound Alerts">🔇 Sound</button>
+        <button class="btn" id="notifyBtn" onclick="toggleNotify()" title="Desktop Browser Notifications">🔔 Notify</button>
         <button class="btn" onclick="openSettings()">⚙ Settings</button>
-        <button class="btn primary" onclick="poll()">↻ Refresh</button>
+        <button class="btn primary" onclick="poll(true)">↻ Sync</button>
       </div>
     </div>
 
-    <!-- Network Trend + Player Distribution + Live Alerts -->
+    <!-- Network Analytics + Intelligence Hub -->
     <div class="overview-row">
       <div class="panel-box">
         <div class="range-bar">
           <div class="dist-legend" id="distLegend"></div>
           <div class="tabs" id="rangeTabs">
-            <button class="tab active" onclick="setRange('live', this)">Live</button>
-            <button class="tab" onclick="setRange('15m', this)">15m</button>
-            <button class="tab" onclick="setRange('1h', this)">1h</button>
-            <button class="tab" onclick="setRange('6h', this)">6h</button>
-            <button class="tab" onclick="setRange('24h', this)">24h</button>
+            <button class="tab active" data-range="live" onclick="setRange('live')">Live</button>
+            <button class="tab" data-range="15m" onclick="setRange('15m')">15m</button>
+            <button class="tab" data-range="1h" onclick="setRange('1h')">1h</button>
+            <button class="tab" data-range="6h" onclick="setRange('6h')">6h</button>
+            <button class="tab" data-range="24h" onclick="setRange('24h')">24h</button>
           </div>
         </div>
         <div class="dist-track" id="distTrack"></div>
-        <div class="chart-wrap" style="padding:6px 10px;">
-          <div class="chart-legend"><span>Total Network Player Trend</span><span id="netHistPts">0 samples</span></div>
+        <div class="chart-wrap">
+          <div class="chart-legend">
+            <span>Total Network Player Trend</span>
+            <div class="chart-opts">
+              <button class="chip" id="netLatChip" onclick="toggleNetLatency()">+ Latency ms</button>
+              <span id="netHistPts">0 pts</span>
+            </div>
+          </div>
           <canvas id="chart-network" class="net-chart"></canvas>
         </div>
       </div>
 
       <div class="panel-box">
         <div class="range-bar">
-          <strong style="font-size:13px;">🔔 Smart Alerts &amp; Events</strong>
-          <span style="font-size:11px; color:var(--muted);">Auto-triggers on crash, CPU/Disk spikes &amp; new peak</span>
+          <div class="tabs" id="intelTabs">
+            <button class="tab active" data-intel="alerts" onclick="setIntelTab('alerts')">🔔 Alerts <span id="alertCnt" class="badge-cnt" style="display:none;">0</span></button>
+            <button class="tab" data-intel="diagnostics" onclick="setIntelTab('diagnostics')">🩺 Diagnostics <span id="diagCnt" class="badge-cnt" style="display:none;">0</span></button>
+            <button class="tab" data-intel="activity" onclick="setIntelTab('activity')">👥 Activity</button>
+            <button class="tab" data-intel="audit" onclick="setIntelTab('audit')">🛡 Audit</button>
+            <button class="tab" data-intel="heatmap" onclick="setIntelTab('heatmap')">📊 24h Peak</button>
+          </div>
+          <button class="btn sm" id="clearAlertsBtn" onclick="clearAlerts()" style="display:none;">Clear</button>
         </div>
-        <div id="alertsList" class="alerts-list">
-          <div style="color:var(--muted); padding:10px 0;">All systems healthy — no alerts yet. Add a Discord Webhook in ⚙ Settings for phone notifications.</div>
+        <div id="intelBody">
+          <div id="intelFeed" class="intel-feed"></div>
+          <div id="heatmapWrap" style="display:none;">
+            <canvas id="chart-heatmap" class="heat-chart"></canvas>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- 2x2 Server Grid -->
+    <!-- Reorderable Server Grid (Zero-Flicker In-Place Updates) -->
     <div id="serverGrid" class="grid"></div>
 
-    <!-- 3-Tab Live Chat & Console + Quick Admin Actions -->
+    <!-- Real-Time Multi-Tab Chat & Console Deck -->
     <div class="chat-card">
       <div class="chat-toolbar">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
-          <strong style="font-size:15px;">💬 Live Chat &amp; Consoles</strong>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:9px;">
+          <strong style="font-size:15px;">💬 Real-Time Streams</strong>
           <span id="wsBadge" class="pill starting">Connecting...</span>
-          <div class="tabs">
-            <button id="tabChat" class="tab active" onclick="setChatMode('chat')">Survival Chat</button>
-            <button id="tabSurvConsole" class="tab" onclick="setChatMode('survival_console')">Survival Console</button>
-            <button id="tabProxyConsole" class="tab" onclick="setChatMode('proxy_console')">Proxy Console</button>
-          </div>
+          <div class="tabs" id="streamTabs"></div>
         </div>
         <div class="chat-controls">
-          <input id="chatSearch" type="text" placeholder="Filter player or keyword..." oninput="renderChat()" />
-          <label style="font-size:12px; color:var(--muted); display:flex; align-items:center; gap:5px; cursor:pointer;">
+          <input id="chatSearch" type="text" placeholder="Filter player, text, or /regex/..." oninput="renderTerminal()" style="width:210px;" />
+          <button class="chip" id="regexChip" onclick="toggleRegex()" title="Toggle Regex matching">.*</button>
+          <select id="sevFilter" onchange="renderTerminal()">
+            <option value="all">All Lines</option>
+            <option value="flagged">Flagged Only</option>
+            <option value="warn_err">Warn / Error / AC</option>
+          </select>
+          <label style="font-size:11.5px; color:var(--muted); display:flex; align-items:center; gap:5px; cursor:pointer;">
             <input id="autoScroll" type="checkbox" checked /> Auto-scroll
           </label>
-          <button class="btn" onclick="exportLogs()">⬇ Export .txt</button>
+          <button class="btn sm" onclick="copyTerminal()">📋 Copy</button>
+          <button class="btn sm" onclick="exportLogs()">⬇ Export .txt</button>
         </div>
       </div>
+
       <div id="chatFeed" class="chat-feed">
         <div style="color:var(--muted);">Connecting to Pterodactyl live WebSockets...</div>
       </div>
-      <div class="cmd-bar">
-        <label style="font-size:12px; color:var(--muted); display:flex; align-items:center; gap:5px; cursor:pointer;">
-          <input id="unlockCmd" type="checkbox" onchange="toggleCmdInput()" /> Unlock Admin Actions
-        </label>
-        <select id="cmdTarget" disabled>
-          <option value="survival">Survival</option>
-          <option value="proxy">Proxy</option>
-        </select>
-        <input id="cmdInput" type="text" placeholder="Send command (e.g. say Hello!, tps, alert ...)" disabled onkeydown="if(event.key==='Enter') sendCmd()" />
-        <button id="cmdBtn" class="btn primary" onclick="sendCmd()" disabled>Send</button>
-        <button id="tpsBtn" class="btn" onclick="quickCmd('survival','tps')" disabled>Check TPS</button>
-        <button id="restartBtn" class="btn danger" onclick="confirmRestart()" disabled>↻ Restart Selected</button>
+
+      <!-- Safety-Locked Admin Action Deck -->
+      <div class="cmd-deck" id="cmdDeck">
+        <div class="cmd-bar">
+          <label style="font-size:12px; color:var(--text); font-weight:600; display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input id="unlockCmd" type="checkbox" onchange="toggleCmdInput()" /> 🔓 Unlock Admin Actions
+          </label>
+          <select id="cmdTarget" disabled></select>
+          <input id="cmdInput" type="text" placeholder="Type console command (↑/↓ history)..." disabled onkeydown="handleCmdKey(event)" />
+          <button id="cmdBtn" class="btn primary" onclick="sendCmd()" disabled>Send</button>
+          <button id="startBtn" class="btn" onclick="requestPower('start')" disabled>▶ Start</button>
+          <button id="restartBtn" class="btn warn-btn" onclick="requestPower('restart')" disabled>↻ Restart</button>
+          <button id="stopBtn" class="btn danger" onclick="requestPower('stop')" disabled>■ Stop</button>
+        </div>
+        <div class="macro-row">
+          <span>Quick Macros:</span>
+          <button class="chip macro-btn" onclick="runMacro('tps')" disabled>tps</button>
+          <button class="chip macro-btn" onclick="runMacro('list')" disabled>list</button>
+          <button class="chip macro-btn" onclick="runMacro('save-all')" disabled>save-all</button>
+          <button class="chip macro-btn" onclick="runMacro('spark tps')" disabled>spark tps</button>
+          <button class="chip macro-btn" onclick="runMacro('gc')" disabled>gc</button>
+          <span style="margin-left:auto; color:var(--dim);" id="streamMeta">0 lines</span>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- Settings Modal -->
-  <div id="settingsModal" class="modal-backdrop">
+  <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this) closeSettings()">
     <div class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2 style="font-size:16px;">⚙ Web Panel Control Settings</h2>
-        <button class="btn" onclick="closeSettings()">Close</button>
+        <h2 style="font-size:16px;">⚙ Web Panel Control v2.0 Settings</h2>
+        <button class="btn sm" onclick="closeSettings()">✕ Close</button>
       </div>
       <div id="settingsBody" style="display:flex; flex-direction:column; gap:10px;"></div>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button class="btn" onclick="closeSettings()">Cancel</button>
-        <button class="btn primary" onclick="saveSettings()">Save &amp; Reconnect</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:4px;">
+        <div style="display:flex; gap:6px;">
+          <button class="btn sm" onclick="addServerDraft('pterodactyl')">+ Add Pterodactyl</button>
+          <button class="btn sm" onclick="addServerDraft('mc_ping')">+ Add Direct MC Ping</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" onclick="closeSettings()">Cancel</button>
+          <button class="btn primary" onclick="saveSettings()">Save &amp; Reconnect</button>
+        </div>
       </div>
     </div>
   </div>
 
+  <!-- Sleek Custom Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop" onclick="if(event.target===this) closeConfirm()">
+    <div class="modal compact">
+      <h2 id="confirmTitle" style="font-size:16px; color:var(--gold);">Confirm Action</h2>
+      <p id="confirmMsg" style="font-size:13px; color:var(--muted); line-height:1.5;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+        <button class="btn" onclick="closeConfirm()">Cancel</button>
+        <button id="confirmOkBtn" class="btn danger" onclick="executeConfirmed()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command Palette Modal (Ctrl+K) -->
+  <div id="paletteModal" class="modal-backdrop" onclick="if(event.target===this) closePalette()">
+    <div class="modal palette">
+      <input id="paletteInput" type="text" placeholder="Jump to timeframe, tab, action, or setting..." oninput="renderPalette()" onkeydown="handlePaletteKey(event)" />
+      <div id="paletteList" class="palette-list"></div>
+    </div>
+  </div>
+
   <script>
-    let chatMode = "chat";
+    // ------------------------------------------------------------------
+    // State & Persistence
+    // ------------------------------------------------------------------
+    let activeStream = "chat";
     let activeRange = "live";
+    let activeIntel = "alerts";
+    let showNetLatency = false;
+    let useRegex = false;
+    let soundEnabled = localStorage.getItem("wpc_sound") === "1";
+    let notifyEnabled = localStorage.getItem("wpc_notify") === "1";
+    let cardOrder = JSON.parse(localStorage.getItem("wpc_card_order") || "[]");
+    const cardChartMode = {}; // key -> 'both' | 'cpu' | 'ram' | 'players' | 'players_lat'
+
     let latestData = null;
     let editableConfig = null;
-    const chartMeta = {};
+    let sseConnected = false;
+    let sseSource = null;
+    let draggedKey = null;
+    let pendingConfirmFn = null;
+    let paletteIdx = 0;
 
+    const cmdHistory = JSON.parse(localStorage.getItem("wpc_cmd_hist") || "[]");
+    let cmdHistPos = cmdHistory.length;
+
+    const chartMeta = {};
+    const hoveredIndex = {}; // canvasId -> index for vertical crosshair guide
+
+    // ------------------------------------------------------------------
+    // Utilities & Audio/Toast/Notifications
+    // ------------------------------------------------------------------
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
     function fmtUptime(sec) {
       if (!sec || sec <= 0) return "--";
       const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60);
@@ -307,73 +574,130 @@
     function fmtTime(epochSec) {
       return new Date(epochSec * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
     }
-    function escapeHtml(s) {
-      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+    function showToast(msg, level = "info") {
+      const box = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = `toast ${level}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity 0.25s"; }, 3400);
+      setTimeout(() => el.remove(), 3700);
     }
 
-    function setRange(rng, btn) {
+    function playChime(level = "info") {
+      if (!soundEnabled) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        const freqs = level === "danger" ? [440, 330, 260] : level === "success" ? [523, 659, 784] : [587, 493];
+        freqs.forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = level === "danger" ? "sawtooth" : "sine";
+          osc.frequency.value = f;
+          gain.gain.setValueAtTime(0.06, ctx.currentTime + idx * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.12 + 0.18);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.12);
+          osc.stop(ctx.currentTime + idx * 0.12 + 0.19);
+        });
+      } catch (e) {}
+    }
+
+    function sendDesktopNotify(title, body) {
+      if (!notifyEnabled || !("Notification" in window)) return;
+      if (Notification.permission === "granted") {
+        try { new Notification(title, { body }); } catch (e) {}
+      }
+    }
+
+    function syncToggleButtons() {
+      const sb = document.getElementById("soundBtn");
+      sb.textContent = soundEnabled ? "🔊 Sound" : "🔇 Sound";
+      sb.classList.toggle("active-toggle", soundEnabled);
+      const nb = document.getElementById("notifyBtn");
+      nb.textContent = notifyEnabled ? "🔔 Notify ON" : "🔔 Notify";
+      nb.classList.toggle("active-toggle", notifyEnabled);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem("wpc_sound", soundEnabled ? "1" : "0");
+      syncToggleButtons();
+      if (soundEnabled) { playChime("success"); showToast("Sound alerts enabled", "success"); }
+      else showToast("Sound alerts muted", "info");
+    }
+
+    async function toggleNotify() {
+      if (!("Notification" in window)) {
+        showToast("Browser notifications unsupported here", "warn");
+        return;
+      }
+      if (!notifyEnabled) {
+        const perm = await Notification.requestPermission();
+        if (perm !== "granted") { showToast("Notification permission denied", "warn"); return; }
+        notifyEnabled = true;
+        showToast("Desktop notifications enabled", "success");
+      } else {
+        notifyEnabled = false;
+        showToast("Desktop notifications disabled", "info");
+      }
+      localStorage.setItem("wpc_notify", notifyEnabled ? "1" : "0");
+      syncToggleButtons();
+    }
+
+    // ------------------------------------------------------------------
+    // Timeframe, Intel & Stream Switching
+    // ------------------------------------------------------------------
+    function setRange(rng) {
       activeRange = rng;
-      document.querySelectorAll("#rangeTabs .tab").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
+      document.querySelectorAll("#rangeTabs .tab").forEach(b => b.classList.toggle("active", b.dataset.range === rng));
+      document.getElementById("netUptimeLbl").textContent = rng === "live" ? "24h window" : `${rng} window`;
       poll();
     }
 
-    function setChatMode(mode) {
-      chatMode = mode;
-      document.getElementById("tabChat").classList.toggle("active", mode === "chat");
-      document.getElementById("tabSurvConsole").classList.toggle("active", mode === "survival_console");
-      document.getElementById("tabProxyConsole").classList.toggle("active", mode === "proxy_console");
-      renderChat();
+    function setIntelTab(tab) {
+      activeIntel = tab;
+      document.querySelectorAll("#intelTabs .tab").forEach(b => b.classList.toggle("active", b.dataset.intel === tab));
+      document.getElementById("clearAlertsBtn").style.display = tab === "alerts" ? "inline-flex" : "none";
+      document.getElementById("intelFeed").style.display = tab === "heatmap" ? "none" : "flex";
+      document.getElementById("heatmapWrap").style.display = tab === "heatmap" ? "block" : "none";
+      renderIntelPanel();
     }
 
-    function toggleCmdInput() {
-      const unlocked = document.getElementById("unlockCmd").checked;
-      ["cmdTarget", "cmdInput", "cmdBtn", "tpsBtn", "restartBtn"].forEach(id => {
-        document.getElementById(id).disabled = !unlocked;
-      });
+    function toggleNetLatency() {
+      showNetLatency = !showNetLatency;
+      document.getElementById("netLatChip").classList.toggle("active", showNetLatency);
+      if (latestData) renderOverview(latestData.network, latestData.servers);
     }
 
-    async function quickCmd(serverKey, cmd) {
-      try {
-        const res = await fetch("/api/command", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ server_key: serverKey, command: cmd })
-        });
-        const j = await res.json();
-        if (!j.ok) alert("Command failed: " + j.error);
-      } catch (e) { alert("Failed to send command."); }
+    function toggleRegex() {
+      useRegex = !useRegex;
+      document.getElementById("regexChip").classList.toggle("active", useRegex);
+      renderTerminal();
     }
 
-    async function sendCmd() {
-      const input = document.getElementById("cmdInput");
-      const cmd = input.value.trim();
-      if (!cmd) return;
-      input.value = "";
-      await quickCmd(document.getElementById("cmdTarget").value, cmd);
+    function setStream(streamId) {
+      activeStream = streamId;
+      document.querySelectorAll("#streamTabs .tab").forEach(b => b.classList.toggle("active", b.dataset.stream === streamId));
+      renderTerminal();
     }
 
-    async function confirmRestart() {
-      const target = document.getElementById("cmdTarget").value;
-      if (!confirm(`Are you sure you want to RESTART ${target.toUpperCase()}?`)) return;
-      try {
-        const res = await fetch("/api/power", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ server_key: target, signal: "restart" })
-        });
-        const j = await res.json();
-        if (!j.ok) alert("Restart failed: " + j.error);
-      } catch (e) { alert("Failed to send restart."); }
-    }
-
-    function exportLogs() {
-      if (!latestData) return;
-      const lines = (chatMode === "chat" ? latestData.chat : chatMode === "survival_console" ? latestData.survival_console : latestData.proxy_console) || [];
-      const text = lines.map(l => `[${l.time}] [${l.server}] ${l.text}`).join("\n");
-      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `clasher-${chatMode}-${new Date().toISOString().slice(0,19).replace(/:/g,"-")}.txt`;
-      a.click();
+    // ------------------------------------------------------------------
+    // Interactive High-DPI Canvas Graphs + Crosshair Guide + Heatmap
+    // ------------------------------------------------------------------
+    function positionTooltip(tip, clientX, clientY) {
+      tip.style.display = "block";
+      const tw = tip.offsetWidth || 160;
+      const th = tip.offsetHeight || 52;
+      let left = clientX + 14;
+      let top = clientY - th - 10;
+      if (left + tw > window.innerWidth - 10) left = clientX - tw - 14;
+      if (top < 10) top = clientY + 14;
+      tip.style.left = left + "px";
+      tip.style.top = top + "px";
     }
 
     function attachHover(canvasId) {
@@ -383,20 +707,30 @@
       canvas.dataset.hoverBound = "1";
       canvas.addEventListener("mousemove", (e) => {
         const meta = chartMeta[canvasId];
-        if (!meta || !meta.pts || meta.pts.length < 2) return;
+        if (!meta || !meta.pts || meta.pts.length < 1) return;
         const rect = canvas.getBoundingClientRect();
         const mx = e.clientX - rect.left;
-        let best = meta.pts[0], bestDist = Infinity;
-        for (const p of meta.pts) {
-          const d = Math.abs(p.x - mx);
-          if (d < bestDist) { bestDist = d; best = p; }
+        let bestIdx = 0, bestDist = Infinity;
+        for (let i = 0; i < meta.pts.length; i++) {
+          const d = Math.abs(meta.pts[i].x - mx);
+          if (d < bestDist) { bestDist = d; bestIdx = i; }
         }
-        tip.style.display = "block";
-        tip.style.left = (e.clientX + 14) + "px";
-        tip.style.top = (e.clientY - 38) + "px";
-        tip.innerHTML = `<div style="color:#94a3b8;">${fmtTime(best.raw.t)}</div><div style="color:${meta.color}; font-weight:700;">${best.label}</div>`;
+        const best = meta.pts[bestIdx];
+        if (hoveredIndex[canvasId] !== bestIdx) {
+          hoveredIndex[canvasId] = bestIdx;
+          if (meta.redraw) meta.redraw();
+        }
+        tip.innerHTML = `<div style="color:#94a3b8; margin-bottom:2px;">${best.timeLabel}</div><div style="color:${meta.color}; font-weight:700;">${best.label}</div>`;
+        positionTooltip(tip, e.clientX, e.clientY);
       });
-      canvas.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+      canvas.addEventListener("mouseleave", () => {
+        tip.style.display = "none";
+        if (hoveredIndex[canvasId] !== undefined) {
+          delete hoveredIndex[canvasId];
+          const meta = chartMeta[canvasId];
+          if (meta && meta.redraw) meta.redraw();
+        }
+      });
     }
 
     function drawSmoothGraph(canvasId, rawHistory, opts) {
@@ -404,27 +738,28 @@
       if (!canvas) return;
       const dpr = window.devicePixelRatio || 1;
       const cssW = canvas.clientWidth || 540;
-      const cssH = opts.height || 104;
-      canvas.width = cssW * dpr;
-      canvas.height = cssH * dpr;
+      const cssH = opts.height || 106;
+      canvas.width = Math.floor(cssW * dpr);
+      canvas.height = Math.floor(cssH * dpr);
       const ctx = canvas.getContext("2d");
       ctx.scale(dpr, dpr);
 
-      const padL = 36, padR = 12, padT = 10, padB = 14;
+      const padL = 38, padR = 14, padT = 10, padB = 14;
       const w = cssW - padL - padR, h = cssH - padT - padB;
       if (!rawHistory || rawHistory.length < 2) {
         ctx.fillStyle = "#64748b";
         ctx.font = "12px sans-serif";
-        ctx.fillText("Collecting data points...", padL, cssH / 2);
+        ctx.fillText("Collecting real-time data points...", padL, cssH / 2 + 4);
         return;
       }
 
       const series = rawHistory.map(opts.valueFn);
-      const maxVal = opts.maxVal;
+      const maxVal = Math.max(1, opts.maxVal);
       const minVal = opts.minVal || 0;
       const range = Math.max(1, maxVal - minVal);
 
-      ctx.strokeStyle = "rgba(148,163,184,0.12)";
+      // Grid lines
+      ctx.strokeStyle = "rgba(148,163,184,0.11)";
       ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
       ctx.fillStyle = "#64748b"; ctx.font = "10px ui-monospace, monospace";
       for (let g = 0; g <= 2; g++) {
@@ -440,23 +775,40 @@
         x: padL + i * step,
         y: padT + h - ((Math.max(minVal, Math.min(maxVal, v)) - minVal) / range) * h,
         raw: rawHistory[i],
+        timeLabel: fmtTime(rawHistory[i].t),
         label: opts.tooltipFn(rawHistory[i])
       }));
-      chartMeta[canvasId] = { pts, color: opts.color };
+
+      chartMeta[canvasId] = {
+        pts,
+        color: opts.color,
+        redraw: () => drawSmoothGraph(canvasId, rawHistory, opts)
+      };
       attachHover(canvasId);
 
+      // Optional secondary shaded area (RAM % or Latency ms)
       if (opts.secondaryFn) {
         ctx.beginPath();
         rawHistory.forEach((r, i) => {
           const x = padL + i * step;
-          const y = padT + h - Math.min(1, Math.max(0, opts.secondaryFn(r))) * h;
+          const frac = Math.min(1, Math.max(0, opts.secondaryFn(r)));
+          const y = padT + h - frac * h;
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         });
-        ctx.lineTo(padL + w, padT + h); ctx.lineTo(padL, padT + h); ctx.closePath();
-        ctx.fillStyle = "rgba(148,163,184,0.12)";
-        ctx.fill();
+        if (opts.secondaryLineColor) {
+          ctx.strokeStyle = opts.secondaryLineColor;
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([4, 3]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else {
+          ctx.lineTo(padL + w, padT + h); ctx.lineTo(padL, padT + h); ctx.closePath();
+          ctx.fillStyle = "rgba(148,163,184,0.13)";
+          ctx.fill();
+        }
       }
 
+      // Smooth primary curve + gradient fill
       ctx.beginPath();
       ctx.moveTo(pts[0].x, pts[0].y);
       for (let i = 1; i < pts.length; i++) {
@@ -469,8 +821,10 @@
       ctx.save();
       ctx.lineTo(last.x, padT + h); ctx.lineTo(pts[0].x, padT + h); ctx.closePath();
       const grad = ctx.createLinearGradient(0, padT, 0, padT + h);
-      grad.addColorStop(0, opts.color + "38"); grad.addColorStop(1, opts.color + "00");
-      ctx.fillStyle = grad; ctx.fill();
+      grad.addColorStop(0, opts.color + "3c");
+      grad.addColorStop(1, opts.color + "00");
+      ctx.fillStyle = grad;
+      ctx.fill();
       ctx.restore();
 
       ctx.beginPath();
@@ -480,282 +834,1024 @@
         ctx.quadraticCurveTo(pts[i - 1].x, pts[i - 1].y, xc, yc);
       }
       ctx.lineTo(last.x, last.y);
-      ctx.strokeStyle = opts.color; ctx.lineWidth = 2.3;
+      ctx.strokeStyle = opts.color; ctx.lineWidth = 2.25;
       ctx.shadowColor = opts.color; ctx.shadowBlur = 7;
       ctx.stroke(); ctx.shadowBlur = 0;
 
-      ctx.beginPath(); ctx.arc(last.x, last.y, 3.6, 0, Math.PI * 2);
+      // End live marker
+      ctx.beginPath(); ctx.arc(last.x, last.y, 3.5, 0, Math.PI * 2);
       ctx.fillStyle = "#ffffff"; ctx.fill();
       ctx.strokeStyle = opts.color; ctx.lineWidth = 2; ctx.stroke();
+
+      // Interactive hover vertical crosshair & active point ring
+      const hIdx = hoveredIndex[canvasId];
+      if (hIdx !== undefined && pts[hIdx]) {
+        const hp = pts[hIdx];
+        ctx.save();
+        ctx.strokeStyle = "rgba(248, 250, 252, 0.35)";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(hp.x, padT); ctx.lineTo(hp.x, padT + h); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(hp.x, hp.y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = opts.color; ctx.fill();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.restore();
+      }
     }
 
-    function renderOverview(net, servers, alerts) {
-      const total = net.online ? (net.players_online || 0) : 0;
-      const box = servers.find(s => s.key === "boxpvp")?.players_online || 0;
-      const hub = servers.find(s => s.key === "hub")?.players_online || 0;
-      const survivalEst = Math.max(0, total - box - hub);
-      const denom = Math.max(1, survivalEst + box + hub);
+    function drawHeatmap(buckets) {
+      const canvas = document.getElementById("chart-heatmap");
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const cssW = canvas.clientWidth || 440;
+      const cssH = 132;
+      canvas.width = Math.floor(cssW * dpr);
+      canvas.height = Math.floor(cssH * dpr);
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
 
-      document.getElementById("distLegend").innerHTML = `
-        <span style="color:#10b981;"><i class="swatch" style="background:#10b981;"></i>Survival: ${survivalEst}</span>
-        <span style="color:#f59e0b;"><i class="swatch" style="background:#f59e0b;"></i>BoxPvP: ${box}</span>
-        <span style="color:#a855f7;"><i class="swatch" style="background:#a855f7;"></i>Hub: ${hub}</span>
-      `;
-      document.getElementById("distTrack").innerHTML = `
-        <div class="dist-seg" style="width:${(survivalEst / denom) * 100}%; background:#10b981;"></div>
-        <div class="dist-seg" style="width:${(box / denom) * 100}%; background:#f59e0b;"></div>
-        <div class="dist-seg" style="width:${(hub / denom) * 100}%; background:#a855f7;"></div>
-      `;
+      if (!buckets || !buckets.length) {
+        ctx.fillStyle = "#64748b"; ctx.font = "12px sans-serif";
+        ctx.fillText("Collecting 24-hour player samples...", 16, 66);
+        return;
+      }
+
+      const padL = 28, padR = 8, padT = 10, padB = 22;
+      const w = cssW - padL - padR, h = cssH - padT - padB;
+      const maxP = Math.max(10, ...buckets.map(b => b.peak_players || 0));
+      const barW = Math.max(4, (w / buckets.length) - 3);
+      const pts = [];
+
+      ctx.fillStyle = "#64748b"; ctx.font = "9.5px ui-monospace, monospace";
+      ctx.fillText(String(maxP), 2, padT + 8);
+      ctx.fillText("0", 10, padT + h);
+
+      buckets.forEach((b, i) => {
+        const x = padL + i * (w / buckets.length);
+        const frac = (b.peak_players || 0) / maxP;
+        const bh = Math.max(2, frac * h);
+        const y = padT + h - bh;
+        const isHov = hoveredIndex["chart-heatmap"] === i;
+        ctx.fillStyle = b.peak_players === 0
+          ? "rgba(148,163,184,0.12)"
+          : isHov ? "#38bdf8" : (frac > 0.75 ? "#f59e0b" : frac > 0.4 ? "#10b981" : "#3b82f6");
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(x, y, barW, bh, 3) : ctx.fillRect(x, y, barW, bh);
+        ctx.fill();
+
+        if (i % 4 === 0 || i === buckets.length - 1) {
+          ctx.fillStyle = "#64748b"; ctx.font = "9px ui-monospace, monospace";
+          ctx.fillText(b.hour.slice(0, 2) + "h", x, cssH - 6);
+        }
+        pts.push({
+          x: x + barW / 2, y,
+          timeLabel: `Hour ${b.hour}`,
+          label: `Peak ${b.peak_players} • Avg ${b.avg_players} (${b.samples} samples)`
+        });
+      });
+
+      chartMeta["chart-heatmap"] = { pts, color: "#f59e0b", redraw: () => drawHeatmap(buckets) };
+      attachHover("chart-heatmap");
+    }
+
+    // ------------------------------------------------------------------
+    // Overview & Intelligence Panel Rendering
+    // ------------------------------------------------------------------
+    function renderOverview(net, servers) {
+      const total = net.online ? (net.players_online || 0) : 0;
+      const mcServers = servers.filter(s => s.mode === "mc_ping");
+      const knownSub = mcServers.reduce((acc, s) => acc + (s.players_online || 0), 0);
+      const primaryEst = Math.max(0, total - knownSub);
+      const segs = [{ label: "Survival / Other", count: primaryEst, color: "#10b981" }];
+      mcServers.forEach(s => {
+        segs.push({ label: s.label.split("(")[0].trim(), count: s.players_online || 0, color: s.accent || "#f59e0b" });
+      });
+      const denom = Math.max(1, segs.reduce((a, b) => a + b.count, 0));
+
+      document.getElementById("distLegend").innerHTML = segs.map(g =>
+        `<span style="color:${g.color};"><i class="swatch" style="background:${g.color};"></i>${escapeHtml(g.label)}: ${g.count}</span>`
+      ).join("");
+      document.getElementById("distTrack").innerHTML = segs.map(g =>
+        `<div class="dist-seg" style="width:${(g.count / denom) * 100}%; background:${g.color};"></div>`
+      ).join("");
 
       const nh = net.history || [];
       document.getElementById("netHistPts").textContent = `${nh.length} pts (${activeRange.toUpperCase()})`;
       const maxNet = Math.max(20, ...nh.map(p => p.players || 0)) + 5;
+      const maxLat = Math.max(100, ...nh.map(p => p.latency_ms || 0)) * 1.1;
       drawSmoothGraph("chart-network", nh, {
-        color: "#10b981", minVal: 0, maxVal: maxNet, height: 74,
+        color: "#10b981", minVal: 0, maxVal: maxNet, height: 84,
         valueFn: p => p.players || 0,
+        secondaryFn: showNetLatency ? (p => (p.latency_ms || 0) / maxLat) : null,
+        secondaryLineColor: showNetLatency ? "#38bdf8" : null,
         tooltipFn: p => `${p.players || 0} players • ${p.latency_ms || 0} ms`
       });
+    }
 
-      const aBox = document.getElementById("alertsList");
-      if (!alerts || alerts.length === 0) {
-        aBox.innerHTML = `<div style="color:var(--muted); padding:10px 0;">All systems healthy — no alerts yet. Add a Discord Webhook in ⚙ Settings for phone notifications.</div>`;
-      } else {
-        aBox.innerHTML = alerts.map(a => `
-          <div class="alert-item ${escapeHtml(a.level)}">
+    function renderIntelPanel() {
+      if (!latestData) return;
+      const alerts = latestData.alerts || [];
+      const diags = latestData.diagnostics || [];
+      const act = latestData.activity || [];
+      const audit = latestData.audit || [];
+
+      const aBadge = document.getElementById("alertCnt");
+      aBadge.style.display = alerts.length ? "inline-block" : "none";
+      aBadge.textContent = String(alerts.length);
+
+      const dBadge = document.getElementById("diagCnt");
+      dBadge.style.display = diags.length ? "inline-block" : "none";
+      dBadge.textContent = String(diags.length);
+
+      document.getElementById("clearAlertsBtn").style.display = activeIntel === "alerts" && alerts.length ? "inline-flex" : "none";
+
+      if (activeIntel === "heatmap") {
+        drawHeatmap(latestData.heatmap || []);
+        return;
+      }
+
+      const feed = document.getElementById("intelFeed");
+      if (activeIntel === "alerts") {
+        feed.innerHTML = alerts.length ? alerts.map(a => `
+          <div class="intel-item ${escapeHtml(a.level)}">
             <div><strong>${escapeHtml(a.title)}</strong><div style="color:var(--muted); font-size:11px;">${escapeHtml(a.message)}</div></div>
-            <span style="color:#64748b; font-family:ui-monospace,monospace; font-size:11px; white-space:nowrap;">${escapeHtml(a.time)}</span>
+            <span class="intel-time">${escapeHtml(a.time)}</span>
+          </div>`).join("") : `<div class="empty-hint">All systems nominal — no active alerts. Configure a Discord Webhook in ⚙ Settings for instant phone alerts.</div>`;
+      } else if (activeIntel === "diagnostics") {
+        feed.innerHTML = diags.length ? diags.map(d => `
+          <div class="intel-item ${escapeHtml(d.level)}">
+            <div><strong>${escapeHtml(d.title)}</strong><div style="color:var(--muted); font-size:11px;">${escapeHtml(d.message)}</div></div>
+            <span class="intel-time">${escapeHtml(d.time)}</span>
+          </div>`).join("") : `<div class="empty-hint">No crashes, Watchdog freezes, lag spikes, or anti-cheat anomalies detected.</div>`;
+      } else if (activeIntel === "activity") {
+        feed.innerHTML = act.length ? act.map(a => {
+          const cls = a.type === "join" ? "success" : a.type === "leave" ? "warn" : "purple";
+          const icon = a.type === "join" ? "🟢" : a.type === "leave" ? "🟠" : "🔀";
+          return `
+            <div class="intel-item ${cls}">
+              <div>${icon} <strong>${escapeHtml(a.player)}</strong> <span style="color:var(--muted);">${escapeHtml(a.detail)}</span></div>
+              <span class="intel-time">${escapeHtml(a.time)}</span>
+            </div>`;
+        }).join("") : `<div class="empty-hint">Waiting for live join/leave/switch events from console streams...</div>`;
+      } else if (activeIntel === "audit") {
+        feed.innerHTML = audit.length ? audit.map(a => `
+          <div class="intel-item purple">
+            <div><strong>${escapeHtml(a.actor)}</strong> <span style="color:var(--cyan);">[${escapeHtml(a.server)}]</span> <code style="color:#fde68a;">${escapeHtml(a.command)}</code></div>
+            <span class="intel-time">${escapeHtml(a.time)}</span>
+          </div>`).join("") : `<div class="empty-hint">No admin/staff commands audited yet.</div>`;
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Zero-Flicker Reconciled Server Cards + Drag-and-Drop Reorder
+    // ------------------------------------------------------------------
+    function sortServersByUserOrder(servers) {
+      if (!cardOrder.length) return servers;
+      const idxMap = new Map(cardOrder.map((k, i) => [k, i]));
+      return [...servers].sort((a, b) => (idxMap.get(a.key) ?? 999) - (idxMap.get(b.key) ?? 999));
+    }
+
+    function setCardChartMode(key, mode) {
+      cardChartMode[key] = mode;
+      if (latestData) renderServers(latestData.servers || []);
+    }
+
+    function bindDragEvents(cardEl, key) {
+      cardEl.draggable = true;
+      cardEl.addEventListener("dragstart", (e) => {
+        draggedKey = key;
+        cardEl.classList.add("dragging");
+        e.dataTransfer.effectAllowed = "move";
+      });
+      cardEl.addEventListener("dragend", () => {
+        cardEl.classList.remove("dragging");
+        document.querySelectorAll(".card.drag-over").forEach(c => c.classList.remove("drag-over"));
+        draggedKey = null;
+      });
+      cardEl.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        if (draggedKey && draggedKey !== key) cardEl.classList.add("drag-over");
+      });
+      cardEl.addEventListener("dragleave", () => cardEl.classList.remove("drag-over"));
+      cardEl.addEventListener("drop", (e) => {
+        e.preventDefault();
+        cardEl.classList.remove("drag-over");
+        if (!draggedKey || draggedKey === key || !latestData) return;
+        const keys = sortServersByUserOrder(latestData.servers).map(s => s.key);
+        const from = keys.indexOf(draggedKey), to = keys.indexOf(key);
+        if (from < 0 || to < 0) return;
+        keys.splice(to, 0, keys.splice(from, 1)[0]);
+        cardOrder = keys;
+        localStorage.setItem("wpc_card_order", JSON.stringify(cardOrder));
+        renderServers(latestData.servers);
+        showToast("Server layout order saved", "info");
+      });
+    }
+
+    function ensureCardSkeleton(grid, s) {
+      let el = document.getElementById(`card-${s.key}`);
+      if (el && el.dataset.mode === s.mode && el.dataset.cfg === String(!!s.configured)) {
+        return el;
+      }
+      if (el) el.remove();
+
+      el = document.createElement("div");
+      el.id = `card-${s.key}`;
+      el.className = "card";
+      el.dataset.key = s.key;
+      el.dataset.mode = s.mode;
+      el.dataset.cfg = String(!!s.configured);
+      el.style.setProperty("--accent", s.accent || (s.mode === "mc_ping" ? "#f59e0b" : "#38bdf8"));
+
+      if (!s.configured) {
+        el.innerHTML = `
+          <div class="card-head">
+            <div class="card-head-left">
+              <span class="drag-handle" title="Drag to reorder">⋮⋮</span>
+              <div><div class="card-title" data-f="label"></div><div class="card-sub">Setup Required</div></div>
+            </div>
+            <span class="pill unconfigured">Setup Needed</span>
           </div>
-        `).join("");
+          <div style="font-size:12.5px; color:var(--muted); padding:22px 0;" data-f="msg"></div>`;
+      } else if (s.mode === "mc_ping") {
+        el.innerHTML = `
+          <div class="card-head">
+            <div class="card-head-left">
+              <span class="drag-handle" title="Drag to reorder">⋮⋮</span>
+              <div>
+                <div class="card-title"><span data-f="label"></span></div>
+                <div class="card-sub" data-f="sub"></div>
+              </div>
+            </div>
+            <div class="card-head-right">
+              <span class="pill running" data-f="pill"><span class="live-dot" style="background:currentColor;"></span><span data-f="pillText">Online</span></span>
+            </div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-box">
+              <div class="s-lbl">Players</div>
+              <div class="s-val good" data-f="players">0</div>
+              <div class="s-sub" data-f="playersMax">of 100 max</div>
+              <div class="mini-bar"><div class="mini-fill" data-f="capBar" style="width:0%; background:var(--green);"></div></div>
+            </div>
+            <div class="stat-box">
+              <div class="s-lbl">Session Peak</div>
+              <div class="s-val" style="color:var(--gold);" data-f="peak">0</div>
+              <div class="s-sub">live tracked</div>
+            </div>
+            <div class="stat-box">
+              <div class="s-lbl">Direct Ping</div>
+              <div class="s-val" style="color:var(--cyan);" data-f="ping">--</div>
+              <div class="s-sub" data-f="avgPing">0s cache</div>
+            </div>
+            <div class="stat-box">
+              <div class="s-lbl">Uptime</div>
+              <div class="s-val" data-f="uptime">100%</div>
+              <div class="s-sub" data-f="rangeLbl">LIVE</div>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <div class="chart-legend">
+              <span>Player Count (hover for details)</span>
+              <div class="chart-opts">
+                <button class="chip" data-f="latToggle" onclick="setCardChartMode('${s.key}', cardChartMode['${s.key}']==='players_lat'?'players':'players_lat')">+ Ping</button>
+                <span data-f="pts">0 pts</span>
+              </div>
+            </div>
+            <canvas id="chart-${s.key}" class="srv-chart"></canvas>
+          </div>`;
+      } else {
+        el.innerHTML = `
+          <div class="card-head">
+            <div class="card-head-left">
+              <span class="drag-handle" title="Drag to reorder">⋮⋮</span>
+              <div>
+                <div class="card-title"><span data-f="label"></span><span class="pill tps-good" data-f="tpsPill" style="display:none;"></span></div>
+                <div class="card-sub" data-f="sub"></div>
+              </div>
+            </div>
+            <div class="card-head-right">
+              <button class="btn sm inline-admin" style="display:none;" onclick="quickCmd('${s.key}','tps')" title="Check TPS">TPS</button>
+              <button class="btn sm warn-btn inline-admin" style="display:none;" onclick="requestPowerFor('${s.key}','restart')" title="Restart Server">↻</button>
+              <span class="pill running" data-f="pill"><span class="live-dot" style="background:currentColor;"></span><span data-f="pillText">running</span></span>
+            </div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-box">
+              <div class="s-lbl">CPU</div>
+              <div class="s-val" data-f="cpu">--%</div>
+              <div class="s-sub" data-f="cpuLim">limit --%</div>
+              <div class="mini-bar"><div class="mini-fill" data-f="cpuBar" style="width:0%;"></div></div>
+            </div>
+            <div class="stat-box">
+              <div class="s-lbl">RAM</div>
+              <div class="s-val" data-f="ram">-- GB</div>
+              <div class="s-sub" data-f="ramSub">--%</div>
+              <div class="mini-bar"><div class="mini-fill" data-f="ramBar" style="width:0%; background:var(--cyan);"></div></div>
+            </div>
+            <div class="stat-box">
+              <div class="s-lbl">Disk</div>
+              <div class="s-val" data-f="disk">-- GB</div>
+              <div class="s-sub" data-f="diskSub">--%</div>
+              <div class="mini-bar"><div class="mini-fill" data-f="diskBar" style="width:0%;"></div></div>
+            </div>
+            <div class="stat-box">
+              <div class="s-lbl">Uptime</div>
+              <div class="s-val" data-f="uptime">--</div>
+              <div class="s-sub" data-f="uptimePct">100%</div>
+            </div>
+          </div>
+          <div data-f="wsNotice" style="display:none; font-size:11.5px; padding:7px 10px; border-radius:8px; background:rgba(245,158,11,0.10); border:1px solid rgba(245,158,11,0.3); color:#fcd34d;"></div>
+          <div class="chart-wrap">
+            <div class="chart-legend">
+              <span data-f="chartTitle">CPU % &amp; RAM %</span>
+              <div class="chart-opts">
+                <button class="chip active" data-cm="both" onclick="setCardChartMode('${s.key}','both')">CPU+RAM</button>
+                <button class="chip" data-cm="cpu" onclick="setCardChartMode('${s.key}','cpu')">CPU</button>
+                <button class="chip" data-cm="ram" onclick="setCardChartMode('${s.key}','ram')">RAM</button>
+                <span data-f="pts">0 pts</span>
+              </div>
+            </div>
+            <canvas id="chart-${s.key}" class="srv-chart"></canvas>
+          </div>`;
+      }
+
+      bindDragEvents(el, s.key);
+      grid.appendChild(el);
+      return el;
+    }
+
+    function updateSingleCard(s) {
+      const grid = document.getElementById("serverGrid");
+      const el = ensureCardSkeleton(grid, s);
+      const q = (f) => el.querySelector(`[data-f="${f}"]`);
+      el.style.setProperty("--accent", s.accent || (s.mode === "mc_ping" ? "#f59e0b" : "#38bdf8"));
+
+      if (!s.configured) {
+        q("label").textContent = s.label;
+        q("msg").textContent = s.message || "Configure in ⚙ Settings.";
+        return;
+      }
+
+      const upStr = s.uptime_pct != null ? `${s.uptime_pct}% uptime` : "";
+      const hist = s.history || [];
+
+      if (s.mode === "mc_ping") {
+        const capPct = s.players_max ? Math.min(100, Math.round((s.players_online / s.players_max) * 100)) : 0;
+        q("label").textContent = s.label;
+        q("sub").textContent = `${s.mc_address || ""} • ${s.version || "Minecraft"}${upStr ? " • " + upStr : ""}`;
+        const pill = q("pill");
+        pill.className = `pill ${s.state || "offline"}`;
+        q("pillText").textContent = s.state === "running" ? "Online" : "Offline";
+        q("players").textContent = s.players_online ?? 0;
+        q("playersMax").textContent = `of ${s.players_max || 100} max`;
+        q("capBar").style.width = capPct + "%";
+        q("peak").textContent = s.session_peak ?? 0;
+        q("ping").textContent = s.latency_ms != null ? `${s.latency_ms} ms` : "--";
+        q("avgPing").textContent = s.summary?.avg_latency_ms ? `avg ${s.summary.avg_latency_ms} ms` : "0s cache";
+        q("uptime").textContent = `${s.uptime_pct ?? 100}%`;
+        q("rangeLbl").textContent = activeRange.toUpperCase();
+        q("pts").textContent = `${hist.length} pts`;
+
+        const showLat = cardChartMode[s.key] === "players_lat";
+        q("latToggle").classList.toggle("active", showLat);
+        const maxP = Math.max(10, ...hist.map(p => p.players ?? 0)) + 4;
+        const maxL = Math.max(100, ...hist.map(p => p.latency_ms ?? 0)) * 1.1;
+        drawSmoothGraph(`chart-${s.key}`, hist, {
+          color: s.accent || "#f59e0b", minVal: 0, maxVal: maxP,
+          valueFn: p => p.players ?? 0,
+          secondaryFn: showLat ? (p => (p.latency_ms ?? 0) / maxL) : null,
+          secondaryLineColor: showLat ? "#38bdf8" : null,
+          tooltipFn: p => `${p.players ?? 0} players • ${p.latency_ms ?? 0} ms`
+        });
+      } else {
+        const ramGb = s.ram_mb != null ? (s.ram_mb / 1024).toFixed(2) : "--";
+        const ramLimGb = s.ram_limit_mb ? (s.ram_limit_mb / 1024).toFixed(0) : "--";
+        const ramPct = (s.ram_mb && s.ram_limit_mb) ? Math.min(100, Math.round((s.ram_mb / s.ram_limit_mb) * 100)) : 0;
+        const cpuPctBar = (s.cpu && s.cpu_limit) ? Math.min(100, Math.round((s.cpu / s.cpu_limit) * 100)) : 0;
+        const diskPct = (s.disk_gb && s.disk_limit_gb) ? Math.min(100, Math.round((s.disk_gb / s.disk_limit_gb) * 100)) : 0;
+        const cpuCls = cpuPctBar >= 95 ? "danger" : cpuPctBar >= 80 ? "warn" : "";
+        const diskCls = diskPct >= 90 ? "danger" : diskPct >= 80 ? "warn" : "";
+        const cpuColor = cpuPctBar >= 95 ? "var(--red)" : cpuPctBar >= 80 ? "var(--gold)" : (s.accent || "#38bdf8");
+
+        q("label").textContent = s.label;
+        const tpsPill = q("tpsPill");
+        if (s.tps && s.tps.m1 != null) {
+          tpsPill.style.display = "inline-flex";
+          tpsPill.textContent = `${s.tps.m1.toFixed(1)} TPS`;
+          tpsPill.className = `pill ${s.tps.m1 >= 18.5 ? "tps-good" : s.tps.m1 >= 15 ? "tps-warn" : "tps-bad"}`;
+          tpsPill.title = `1m: ${s.tps.m1}, 5m: ${s.tps.m5}, 15m: ${s.tps.m15} (${s.tps.time})`;
+        } else {
+          tpsPill.style.display = "none";
+        }
+
+        const wsLbl = s.ws_status === "connected" ? "WS Live" : (s.ws_status || "WS");
+        const lagStr = s.lag_spikes ? ` • ${s.lag_spikes} lag` : "";
+        q("sub").textContent = `${wsLbl} • ↓${fmtBytesMB(s.rx_mb)} ↑${fmtBytesMB(s.tx_mb)}${upStr ? " • " + upStr : ""}${lagStr}`;
+        const pill = q("pill");
+        pill.className = `pill ${s.state || "starting"}`;
+        q("pillText").textContent = s.state || "starting";
+
+        const cpuValEl = q("cpu");
+        cpuValEl.textContent = `${s.cpu ?? "--"}%`;
+        cpuValEl.className = `s-val ${cpuCls}`;
+        q("cpuLim").textContent = `limit ${s.cpu_limit || "--"}%`;
+        q("cpuBar").style.width = cpuPctBar + "%";
+        q("cpuBar").style.background = cpuColor;
+
+        q("ram").textContent = `${ramGb} GB`;
+        q("ramSub").textContent = `${ramPct}% of ${ramLimGb} GB`;
+        q("ramBar").style.width = ramPct + "%";
+
+        const diskValEl = q("disk");
+        diskValEl.textContent = `${s.disk_gb ?? "--"} GB`;
+        diskValEl.className = `s-val ${diskCls}`;
+        q("diskSub").textContent = `${diskPct}% of ${s.disk_limit_gb || "--"} GB`;
+        q("diskBar").style.width = diskPct + "%";
+        q("diskBar").style.background = diskPct >= 85 ? "var(--red)" : "var(--purple)";
+
+        q("uptime").textContent = fmtUptime(s.uptime_sec);
+        q("uptimePct").textContent = `${s.uptime_pct ?? 100}% (${activeRange.toUpperCase()})`;
+        q("pts").textContent = `${hist.length} pts`;
+
+        const notice = q("wsNotice");
+        if (s.ws_error && s.ws_status !== "connected") {
+          const fb = s.tcp_fallback;
+          const fbStr = fb && fb.online
+            ? ` • Direct TCP Online (${fb.players_online}/${fb.players_max}, ${fb.latency_ms}ms)`
+            : "";
+          notice.textContent = `⚠ ${s.ws_error}${fbStr}`;
+          notice.style.display = "block";
+        } else {
+          notice.style.display = "none";
+        }
+
+        const unlocked = document.getElementById("unlockCmd").checked;
+        el.querySelectorAll(".inline-admin").forEach(b => b.style.display = unlocked ? "inline-flex" : "none");
+
+        const cm = cardChartMode[s.key] || "both";
+        el.querySelectorAll("[data-cm]").forEach(b => b.classList.toggle("active", b.dataset.cm === cm));
+
+        if (cm === "ram") {
+          q("chartTitle").textContent = "RAM Usage (GB)";
+          const maxR = Math.max((s.ram_limit_mb || 4096) / 1024, ...hist.map(p => (p.ram_mb || 0) / 1024)) * 1.05;
+          drawSmoothGraph(`chart-${s.key}`, hist, {
+            color: "#38bdf8", minVal: 0, maxVal: maxR, unit: "G",
+            valueFn: p => (p.ram_mb || 0) / 1024,
+            tooltipFn: p => `RAM ${((p.ram_mb || 0) / 1024).toFixed(2)} GB • CPU ${p.cpu ?? 0}%`
+          });
+        } else {
+          q("chartTitle").textContent = cm === "cpu" ? "CPU % (curve)" : "CPU % (curve) & RAM % (area)";
+          const maxC = Math.max(s.cpu_limit || 100, ...hist.map(p => p.cpu ?? 0)) * 1.05;
+          drawSmoothGraph(`chart-${s.key}`, hist, {
+            color: s.accent || "#38bdf8", minVal: 0, maxVal: maxC, unit: "%",
+            valueFn: p => p.cpu ?? 0,
+            secondaryFn: cm === "both" ? (p => s.ram_limit_mb ? (p.ram_mb / s.ram_limit_mb) : 0) : null,
+            tooltipFn: p => `CPU ${p.cpu ?? 0}% • RAM ${((p.ram_mb || 0) / 1024).toFixed(2)} GB`
+          });
+        }
       }
     }
 
     function renderServers(servers) {
       const grid = document.getElementById("serverGrid");
-      grid.innerHTML = servers.map(s => {
-        const stateClass = s.state || "unconfigured";
-        const upStr = s.uptime_pct != null ? `${s.uptime_pct}% uptime` : "";
-
-        if (s.mode === "mc_ping") {
-          const capPct = s.players_max ? Math.min(100, Math.round((s.players_online / s.players_max) * 100)) : 0;
-          return `
-            <div class="card" style="--accent:${s.accent || '#f59e0b'}">
-              <div class="card-head">
-                <div>
-                  <div class="card-title">${escapeHtml(s.label)}</div>
-                  <div class="card-sub">${escapeHtml(s.mc_address || '')} • ${escapeHtml(s.version || 'Paper')} ${upStr ? '• ' + upStr : ''}</div>
-                </div>
-                <span class="pill ${stateClass}"><span class="live-dot" style="background:currentColor;"></span>${s.state === 'running' ? 'Online' : 'Offline'}</span>
-              </div>
-              <div class="stat-row">
-                <div class="stat-box">
-                  <div class="s-lbl">Players</div>
-                  <div class="s-val" style="color:var(--green);">${s.players_online ?? 0}</div>
-                  <div class="s-sub">of ${s.players_max || 100} max</div>
-                  <div class="mini-bar"><div class="mini-fill" style="width:${capPct}%; background:var(--green);"></div></div>
-                </div>
-                <div class="stat-box"><div class="s-lbl">Session Peak</div><div class="s-val" style="color:var(--gold);">${s.session_peak ?? 0}</div><div class="s-sub">live tracked</div></div>
-                <div class="stat-box"><div class="s-lbl">Direct Ping</div><div class="s-val" style="color:var(--cyan);">${s.latency_ms != null ? s.latency_ms + ' ms' : '--'}</div><div class="s-sub">0s cache</div></div>
-                <div class="stat-box"><div class="s-lbl">Uptime</div><div class="s-val">${s.uptime_pct ?? 100}%</div><div class="s-sub">${activeRange.toUpperCase()}</div></div>
-              </div>
-              <div class="chart-wrap">
-                <div class="chart-legend"><span>Player Graph (hover for details)</span><span>${(s.history || []).length} pts</span></div>
-                <canvas id="chart-${s.key}" class="srv-chart"></canvas>
-              </div>
-            </div>`;
-        }
-
-        const ramGb = s.ram_mb ? (s.ram_mb / 1024).toFixed(2) : "--";
-        const ramLimGb = s.ram_limit_mb ? (s.ram_limit_mb / 1024).toFixed(0) : "--";
-        const ramPct = (s.ram_mb && s.ram_limit_mb) ? Math.min(100, Math.round((s.ram_mb / s.ram_limit_mb) * 100)) : 0;
-        const cpuPctBar = (s.cpu && s.cpu_limit) ? Math.min(100, Math.round((s.cpu / s.cpu_limit) * 100)) : 0;
-        const diskPct = (s.disk_gb && s.disk_limit_gb) ? Math.min(100, Math.round((s.disk_gb / s.disk_limit_gb) * 100)) : 0;
-        const diskCls = diskPct >= 90 ? "danger" : diskPct >= 80 ? "warn" : "";
-        const cpuCls = cpuPctBar >= 95 ? "danger" : cpuPctBar >= 80 ? "warn" : "";
-        const cpuColor = cpuPctBar >= 95 ? "var(--red)" : cpuPctBar >= 80 ? "var(--gold)" : s.accent;
-
-        if (!s.configured) {
-          return `
-            <div class="card" style="--accent:${s.accent || '#38bdf8'}">
-              <div class="card-head"><div class="card-title">${escapeHtml(s.label)}</div><span class="pill unconfigured">Setup Needed</span></div>
-              <div style="font-size:12px; color:var(--muted); padding:18px 0;">${escapeHtml(s.message || "Configure API Key in ⚙ Settings.")}</div>
-            </div>`;
-        }
-
-        return `
-          <div class="card" style="--accent:${s.accent || '#38bdf8'}">
-            <div class="card-head">
-              <div>
-                <div class="card-title">${escapeHtml(s.label)}</div>
-                <div class="card-sub">WebSocket Live • ↓${fmtBytesMB(s.rx_mb)} ↑${fmtBytesMB(s.tx_mb)} ${upStr ? '• ' + upStr : ''}</div>
-              </div>
-              <span class="pill ${stateClass}"><span class="live-dot" style="background:currentColor;"></span>${escapeHtml(s.state)}</span>
-            </div>
-            <div class="stat-row">
-              <div class="stat-box">
-                <div class="s-lbl">CPU</div>
-                <div class="s-val ${cpuCls}">${s.cpu ?? "--"}%</div>
-                <div class="s-sub">limit ${s.cpu_limit || "--"}%</div>
-                <div class="mini-bar"><div class="mini-fill" style="width:${cpuPctBar}%; background:${cpuColor};"></div></div>
-              </div>
-              <div class="stat-box">
-                <div class="s-lbl">RAM</div>
-                <div class="s-val">${ramGb} GB</div>
-                <div class="s-sub">${ramPct}% of ${ramLimGb} GB</div>
-                <div class="mini-bar"><div class="mini-fill" style="width:${ramPct}%; background:var(--cyan);"></div></div>
-              </div>
-              <div class="stat-box">
-                <div class="s-lbl">Disk</div>
-                <div class="s-val ${diskCls}">${s.disk_gb ?? "--"} GB</div>
-                <div class="s-sub">${diskPct}% of ${s.disk_limit_gb} GB</div>
-                <div class="mini-bar"><div class="mini-fill" style="width:${diskPct}%; background:${diskPct >= 85 ? 'var(--red)' : 'var(--purple)'};"></div></div>
-              </div>
-              <div class="stat-box"><div class="s-lbl">Uptime</div><div class="s-val">${fmtUptime(s.uptime_sec)}</div><div class="s-sub">${s.uptime_pct ?? 100}%</div></div>
-            </div>
-            <div class="chart-wrap">
-              <div class="chart-legend"><span>CPU % (curve) &amp; RAM % (area) — hover for details</span><span>${(s.history || []).length} pts</span></div>
-              <canvas id="chart-${s.key}" class="srv-chart"></canvas>
-            </div>
-          </div>`;
-      }).join("");
-
-      servers.forEach(s => {
-        const hist = s.history || [];
-        if (s.mode === "mc_ping") {
-          const maxP = Math.max(10, ...hist.map(p => p.players ?? 0)) + 4;
-          drawSmoothGraph(`chart-${s.key}`, hist, {
-            color: s.accent || "#f59e0b", minVal: 0, maxVal: maxP,
-            valueFn: p => p.players ?? 0,
-            tooltipFn: p => `${p.players ?? 0} players • ${p.latency_ms ?? 0} ms`
-          });
-        } else if (s.configured) {
-          const maxC = Math.max(s.cpu_limit || 100, ...hist.map(p => p.cpu ?? 0)) * 1.05;
-          drawSmoothGraph(`chart-${s.key}`, hist, {
-            color: s.accent || "#38bdf8", minVal: 0, maxVal: maxC, unit: "%",
-            valueFn: p => p.cpu ?? 0,
-            secondaryFn: p => s.ram_limit_mb ? (p.ram_mb / s.ram_limit_mb) : 0,
-            tooltipFn: p => `CPU ${p.cpu ?? 0}% • RAM ${((p.ram_mb || 0) / 1024).toFixed(2)} GB`
-          });
-        }
+      const ordered = sortServersByUserOrder(servers);
+      const validIds = new Set(ordered.map(s => `card-${s.key}`));
+      Array.from(grid.children).forEach(ch => { if (!validIds.has(ch.id)) ch.remove(); });
+      ordered.forEach(s => {
+        updateSingleCard(s);
+        const card = document.getElementById(`card-${s.key}`);
+        if (card) grid.appendChild(card); // Preserves order without destroying DOM!
       });
     }
 
-    function renderChat() {
+    // ------------------------------------------------------------------
+    // Dynamic Multi-Tab Real-Time Terminal
+    // ------------------------------------------------------------------
+    function syncStreamTabsAndTargets(servers) {
+      const pteroServers = servers.filter(s => s.mode === "pterodactyl");
+      const tabsEl = document.getElementById("streamTabs");
+      const desired = [{ id: "chat", label: "Live Chat" }].concat(
+        pteroServers.map(s => ({ id: `console:${s.key}`, label: `${s.label.split("(")[0].trim()} Console` }))
+      );
+      const sig = desired.map(d => d.id).join("|");
+      if (tabsEl.dataset.sig !== sig) {
+        tabsEl.dataset.sig = sig;
+        if (!desired.some(d => d.id === activeStream)) activeStream = "chat";
+        tabsEl.innerHTML = desired.map(d =>
+          `<button class="tab${d.id === activeStream ? " active" : ""}" data-stream="${escapeHtml(d.id)}" onclick="setStream('${escapeHtml(d.id)}')">${escapeHtml(d.label)}</button>`
+        ).join("");
+      }
+
+      const sel = document.getElementById("cmdTarget");
+      const prevVal = sel.value;
+      const selSig = pteroServers.map(s => s.key).join("|");
+      if (sel.dataset.sig !== selSig) {
+        sel.dataset.sig = selSig;
+        sel.innerHTML = pteroServers.map(s => `<option value="${escapeHtml(s.key)}">${escapeHtml(s.label)}</option>`).join("");
+        if (pteroServers.some(s => s.key === prevVal)) sel.value = prevVal;
+      }
+    }
+
+    function getCurrentStreamLines() {
+      if (!latestData) return [];
+      if (activeStream === "chat") return latestData.chat || [];
+      if (activeStream.startsWith("console:")) {
+        const key = activeStream.slice(8);
+        return (latestData.consoles && latestData.consoles[key]) || [];
+      }
+      return [];
+    }
+
+    function renderTerminal() {
       if (!latestData) return;
       const wsMap = latestData.ws_status || {};
-      const ws = chatMode === "proxy_console" ? (wsMap.proxy || "disconnected") : (wsMap.survival || "disconnected");
+      const wsKey = activeStream.startsWith("console:") ? activeStream.slice(8) : (Object.keys(wsMap).find(k => k === "survival") || Object.keys(wsMap)[0]);
+      const ws = wsMap[wsKey] || "disconnected";
       const badge = document.getElementById("wsBadge");
-      if (ws === "connected") { badge.className = "pill running"; badge.textContent = "● Live Connected"; }
-      else if (ws === "connecting") { badge.className = "pill starting"; badge.textContent = "● Connecting..."; }
-      else { badge.className = "pill offline"; badge.textContent = ws.slice(0, 24); }
+      if (ws === "connected") { badge.className = "pill running"; badge.textContent = "● Live WS"; }
+      else if (ws === "connecting" || ws === "reconnecting") { badge.className = "pill starting"; badge.textContent = `● ${ws}`; }
+      else { badge.className = "pill offline"; badge.textContent = ws.slice(0, 20); }
 
       const feed = document.getElementById("chatFeed");
-      const query = document.getElementById("chatSearch").value.trim().toLowerCase();
+      const query = document.getElementById("chatSearch").value.trim();
+      const sevFilter = document.getElementById("sevFilter").value;
       const keywords = (latestData.highlight_keywords || []).map(k => k.toLowerCase());
-      const lines = (chatMode === "chat" ? latestData.chat : chatMode === "survival_console" ? latestData.survival_console : latestData.proxy_console) || [];
-      const filtered = query ? lines.filter(l => l.text.toLowerCase().includes(query)) : lines;
+      const lines = getCurrentStreamLines();
 
-      if (filtered.length === 0) {
-        feed.innerHTML = `<div style="color:var(--muted);">No lines captured for this view yet...</div>`;
+      let rx = null;
+      if (query && useRegex) {
+        try { rx = new RegExp(query, "i"); } catch (e) { rx = null; }
+      }
+      const qLow = query.toLowerCase();
+
+      const filtered = lines.filter(l => {
+        const lower = (l.text || "").toLowerCase();
+        const isFlagged = keywords.some(kw => kw && lower.includes(kw));
+        if (sevFilter === "flagged" && !isFlagged) return false;
+        if (sevFilter === "warn_err" && !["critical", "error", "warn", "anticheat"].includes(l.severity)) return false;
+        if (query) {
+          if (rx) return rx.test(l.text || "");
+          return lower.includes(qLow) || (l.server || "").toLowerCase().includes(qLow);
+        }
+        return true;
+      });
+
+      document.getElementById("streamMeta").textContent = `${filtered.length} / ${lines.length} lines`;
+      if (!filtered.length) {
+        feed.innerHTML = `<div style="color:var(--muted);">No matching lines captured yet...</div>`;
         return;
       }
-      const isProxy = chatMode === "proxy_console";
+
       feed.innerHTML = filtered.map(l => {
-        const lower = l.text.toLowerCase();
-        const flagged = chatMode === "chat" && keywords.some(kw => kw && lower.includes(kw));
-        return `<div class="chat-line${flagged ? ' flagged' : ''}"><span class="chat-time">[${escapeHtml(l.time)}]</span><span class="chat-srv${isProxy ? ' proxy' : ''}">${isProxy ? 'PROXY' : 'SURVIVAL'}</span>${escapeHtml(l.text)}</div>`;
+        const lower = (l.text || "").toLowerCase();
+        const isFlagged = keywords.some(kw => kw && lower.includes(kw));
+        const sev = l.severity && l.severity !== "info" ? ` sev-${l.severity}` : "";
+        const isProxy = (l.server_key || "") === "proxy";
+        const srvTag = (l.server_key || l.server || "SRV").toUpperCase();
+        return `<div class="chat-line${sev}${isFlagged ? " flagged" : ""}"><span class="chat-time">[${escapeHtml(l.time)}]</span><span class="chat-srv${isProxy ? " proxy" : ""}">${escapeHtml(srvTag)}</span>${escapeHtml(l.text)}</div>`;
       }).join("");
+
       if (document.getElementById("autoScroll").checked) feed.scrollTop = feed.scrollHeight;
     }
 
-    async function poll() {
+    function copyTerminal() {
+      const lines = getCurrentStreamLines();
+      const txt = lines.map(l => `[${l.time}] [${l.server}] ${l.text}`).join("\n");
+      navigator.clipboard?.writeText(txt).then(
+        () => showToast(`Copied ${lines.length} lines to clipboard`, "success"),
+        () => showToast("Clipboard copy failed", "warn")
+      );
+    }
+
+    function exportLogs() {
+      window.location.href = `/api/export?stream=${encodeURIComponent(activeStream)}`;
+      showToast("Downloading log export...", "info");
+    }
+
+    // ------------------------------------------------------------------
+    // Admin Actions, Macros, Command History & Custom Confirm Modal
+    // ------------------------------------------------------------------
+    function toggleCmdInput() {
+      const unlocked = document.getElementById("unlockCmd").checked;
+      document.getElementById("cmdDeck").classList.toggle("armed", unlocked);
+      ["cmdTarget", "cmdInput", "cmdBtn", "startBtn", "restartBtn", "stopBtn"].forEach(id => {
+        document.getElementById(id).disabled = !unlocked;
+      });
+      document.querySelectorAll(".macro-btn").forEach(b => b.disabled = !unlocked);
+      document.querySelectorAll(".inline-admin").forEach(b => b.style.display = unlocked ? "inline-flex" : "none");
+      showToast(unlocked ? "Admin Actions UNLOCKED — use responsibly" : "Admin Actions locked", unlocked ? "warn" : "info");
+    }
+
+    async function quickCmd(serverKey, cmd) {
+      try {
+        const res = await fetch("/api/command", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ server_key: serverKey, command: cmd })
+        });
+        const j = await res.json();
+        if (j.ok) showToast(`Sent "/${cmd}" to ${serverKey} (${j.message || "ok"})`, "success");
+        else showToast(`Command failed: ${j.error}`, "danger");
+      } catch (e) { showToast("Network error sending command", "danger"); }
+    }
+
+    function runMacro(cmd) {
+      const target = document.getElementById("cmdTarget").value;
+      if (target) quickCmd(target, cmd);
+    }
+
+    function handleCmdKey(e) {
+      const inp = document.getElementById("cmdInput");
+      if (e.key === "Enter") { sendCmd(); return; }
+      if (e.key === "ArrowUp" && cmdHistory.length) {
+        e.preventDefault();
+        cmdHistPos = Math.max(0, cmdHistPos - 1);
+        inp.value = cmdHistory[cmdHistPos] || "";
+      } else if (e.key === "ArrowDown" && cmdHistory.length) {
+        e.preventDefault();
+        cmdHistPos = Math.min(cmdHistory.length, cmdHistPos + 1);
+        inp.value = cmdHistory[cmdHistPos] || "";
+      }
+    }
+
+    async function sendCmd() {
+      const inp = document.getElementById("cmdInput");
+      const cmd = inp.value.trim();
+      const target = document.getElementById("cmdTarget").value;
+      if (!cmd || !target) return;
+      cmdHistory.push(cmd);
+      if (cmdHistory.length > 30) cmdHistory.shift();
+      cmdHistPos = cmdHistory.length;
+      localStorage.setItem("wpc_cmd_hist", JSON.stringify(cmdHistory));
+      inp.value = "";
+      await quickCmd(target, cmd);
+    }
+
+    function openConfirm(title, message, onConfirm, isDanger = true) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMsg").textContent = message;
+      const okBtn = document.getElementById("confirmOkBtn");
+      okBtn.className = isDanger ? "btn danger" : "btn primary";
+      pendingConfirmFn = onConfirm;
+      document.getElementById("confirmModal").classList.add("open");
+    }
+    function closeConfirm() {
+      document.getElementById("confirmModal").classList.remove("open");
+      pendingConfirmFn = null;
+    }
+    async function executeConfirmed() {
+      const fn = pendingConfirmFn;
+      closeConfirm();
+      if (fn) await fn();
+    }
+
+    function requestPower(signal) {
+      const target = document.getElementById("cmdTarget").value;
+      if (target) requestPowerFor(target, signal);
+    }
+
+    function requestPowerFor(serverKey, signal) {
+      const run = async () => {
+        try {
+          const res = await fetch("/api/power", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ server_key: serverKey, signal })
+          });
+          const j = await res.json();
+          if (j.ok) showToast(`${signal.toUpperCase()} sent to ${serverKey} (${j.message || "ok"})`, "warn");
+          else showToast(`Power action failed: ${j.error}`, "danger");
+        } catch (e) { showToast("Failed to send power signal", "danger"); }
+      };
+      if (signal === "start") { run(); return; }
+      openConfirm(
+        `Confirm ${signal.toUpperCase()} — ${serverKey.toUpperCase()}`,
+        `Are you sure you want to send "${signal.toUpperCase()}" to ${serverKey}? Connected players on this node will be disconnected.`,
+        run,
+        true
+      );
+    }
+
+    async function clearAlerts() {
+      await fetch("/api/alerts/clear", { method: "POST" });
+      showToast("Alert feed cleared", "info");
+      poll();
+    }
+
+    // ------------------------------------------------------------------
+    // Real-Time SSE Stream + Snapshot Polling
+    // ------------------------------------------------------------------
+    function connectSSE() {
+      if (sseSource) { try { sseSource.close(); } catch (e) {} }
+      sseSource = new EventSource("/api/stream");
+      sseSource.addEventListener("hello", () => {
+        sseConnected = true;
+        document.getElementById("sseDot").className = "live-dot";
+      });
+      sseSource.addEventListener("console", (ev) => {
+        if (!latestData) return;
+        const payload = JSON.parse(ev.data);
+        const { key, entry, is_chat } = payload;
+        latestData.consoles = latestData.consoles || {};
+        latestData.consoles[key] = latestData.consoles[key] || [];
+        latestData.consoles[key].push(entry);
+        if (latestData.consoles[key].length > 250) latestData.consoles[key].shift();
+        if (is_chat) {
+          latestData.chat = latestData.chat || [];
+          latestData.chat.push(entry);
+          if (latestData.chat.length > 250) latestData.chat.shift();
+        }
+        if ((activeStream === "chat" && is_chat) || activeStream === `console:${key}`) {
+          renderTerminal();
+        }
+      });
+      sseSource.addEventListener("stats", (ev) => {
+        if (!latestData || activeRange !== "live") return;
+        const { key, metric } = JSON.parse(ev.data);
+        const idx = (latestData.servers || []).findIndex(s => s.key === key);
+        if (idx >= 0) {
+          const merged = { ...latestData.servers[idx], ...metric };
+          latestData.servers[idx] = merged;
+          updateSingleCard(merged);
+        }
+      });
+      sseSource.addEventListener("alert", (ev) => {
+        const entry = JSON.parse(ev.data);
+        if (latestData) {
+          latestData.alerts = [entry, ...(latestData.alerts || [])].slice(0, 30);
+          renderIntelPanel();
+        }
+        showToast(`${entry.title}: ${entry.message}`, entry.level || "warn");
+        playChime(entry.level);
+        sendDesktopNotify(entry.title, entry.message);
+      });
+      sseSource.onerror = () => {
+        sseConnected = false;
+        document.getElementById("sseDot").className = "live-dot warn";
+      };
+    }
+
+    async function poll(manual = false) {
       try {
         const res = await fetch(`/api/dashboard?range=${activeRange}&t=${Date.now()}`, { cache: "no-store" });
         latestData = await res.json();
         const net = latestData.network || {};
+        const netName = net.name || "Clasher Network";
+        document.getElementById("brandTitle").textContent = `Web Panel Control • ${netName}`;
+        document.getElementById("verTag").textContent = `v${latestData.version || "2.0.0"}`;
         if (net.icon) document.getElementById("netIcon").src = net.icon;
-        document.getElementById("netPlayers").textContent = net.online ? `${net.players_online} / ${net.players_max}` : "OFFLINE";
-        document.getElementById("netPeak").textContent = net.all_time_peak ?? 81;
-        document.getElementById("netPing").textContent = net.latency_ms != null ? `${net.latency_ms} ms` : "-- ms";
-        document.getElementById("netUptime").textContent = (net.uptime_pct ?? 100) + "%";
-        document.getElementById("netSub").textContent = `play.clashernetwork.fun • Updated ${new Date().toLocaleTimeString()}`;
-        document.title = net.online ? `🟢 ${net.players_online}/${net.players_max} • Web Panel Control` : `🔴 Offline • Web Panel Control`;
 
-        renderOverview(net, latestData.servers || [], latestData.alerts || []);
+        document.getElementById("netPlayers").textContent = net.online ? `${net.players_online} / ${net.players_max}` : "OFFLINE";
+        document.getElementById("netPlayers").style.color = net.online ? "var(--green)" : "var(--red)";
+        document.getElementById("netMotdSub").textContent = net.version || "direct tcp";
+        document.getElementById("netPeak").textContent = net.all_time_peak ?? 81;
+        document.getElementById("netPeakAt").textContent = net.all_time_peak_at || "record";
+        document.getElementById("netPing").textContent = net.latency_ms != null ? `${net.latency_ms} ms` : "-- ms";
+        document.getElementById("netAvgPing").textContent = net.summary?.avg_latency_ms ? `avg ${net.summary.avg_latency_ms} ms` : "0s cache";
+        document.getElementById("netUptime").textContent = `${net.uptime_pct ?? 100}%`;
+
+        const hs = latestData.health_score ?? 100;
+        const hsEl = document.getElementById("healthScore");
+        hsEl.textContent = String(hs);
+        hsEl.style.color = hs >= 85 ? "var(--green)" : hs >= 60 ? "var(--gold)" : "var(--red)";
+        document.getElementById("healthSub").textContent = hs >= 85 ? "all nominal" : hs >= 60 ? "degraded" : "attention!";
+
+        const streamTag = sseConnected ? "SSE Realtime" : "Sync Polling";
+        document.getElementById("netSub").textContent = `${net.mc_host || "play.clashernetwork.fun"} • ${streamTag} • ${new Date().toLocaleTimeString()}`;
+        document.title = net.online ? `🟢 ${net.players_online}/${net.players_max} • ${netName}` : `🔴 Offline • ${netName}`;
+
+        syncStreamTabsAndTargets(latestData.servers || []);
+        renderOverview(net, latestData.servers || []);
+        renderIntelPanel();
         renderServers(latestData.servers || []);
-        renderChat();
+        renderTerminal();
+        if (manual) showToast("Dashboard synced", "info");
       } catch (e) {
+        document.getElementById("sseDot").className = "live-dot offline";
         document.getElementById("netSub").textContent = "Local backend unreachable — retrying...";
       }
+    }
+
+    // ------------------------------------------------------------------
+    // Dynamic Multi-Host Settings Modal + Test Discord Webhook
+    // ------------------------------------------------------------------
+    function renderSettingsBody() {
+      const body = document.getElementById("settingsBody");
+      const net = editableConfig.network || {};
+      const alerts = editableConfig.alerts || {};
+
+      const netHtml = `
+        <div class="srv-cfg">
+          <div class="srv-cfg-head"><h3>🌐 Network Overview</h3></div>
+          <div class="field"><label>Network Name</label><input type="text" id="cfg-net-name" value="${escapeHtml(net.name || '')}" /></div>
+          <div class="field"><label>Main Server Host (TCP SLP)</label><input type="text" id="cfg-net-host" value="${escapeHtml(net.mc_host || '')}" /></div>
+          <div class="field"><label>Main Port</label><input type="number" id="cfg-net-port" value="${net.mc_port ?? 25565}" /></div>
+        </div>`;
+
+      const alertsHtml = `
+        <div class="srv-cfg">
+          <div class="srv-cfg-head">
+            <h3>🔔 Smart Alerts &amp; Discord Webhook</h3>
+            <button class="btn sm" onclick="testDiscordWebhook()">⚡ Send Test Alert</button>
+          </div>
+          <div class="field full">
+            <label>Discord Webhook URL (sends instant embed on crash, high CPU/Disk, OOM, &amp; All-Time Peak)</label>
+            <input type="text" id="cfg-webhook" value="${escapeHtml(alerts.discord_webhook || '')}" placeholder="https://discord.com/api/webhooks/..." />
+          </div>
+          <div class="field"><label>CPU Alert Threshold (% of limit)</label><input type="number" id="cfg-cpu-th" value="${alerts.cpu_percent_threshold ?? 95}" /></div>
+          <div class="field"><label>Disk Alert Threshold (%)</label><input type="number" id="cfg-disk-th" value="${alerts.disk_percent_threshold ?? 90}" /></div>
+          <div class="field full">
+            <label>Highlight Keywords across Chat &amp; Consoles (comma-separated)</label>
+            <input type="text" id="cfg-keywords" value="${escapeHtml((alerts.highlight_keywords || []).join(', '))}" />
+          </div>
+        </div>`;
+
+      const srvsHtml = (editableConfig.servers || []).map((s, idx) => `
+        <div class="srv-cfg">
+          <div class="srv-cfg-head">
+            <h3>${s.mode === "mc_ping" ? "📡" : "🖥"} ${escapeHtml(s.label || s.key)} (${s.mode === "mc_ping" ? "Direct TCP Ping" : "Pterodactyl WebSocket"})</h3>
+            <button class="btn sm danger" onclick="removeServerDraft(${idx})">Remove</button>
+          </div>
+          <div class="field"><label>Display Label</label><input type="text" id="cfg-lbl-${idx}" value="${escapeHtml(s.label || '')}" /></div>
+          <div class="field"><label>Accent Color</label><input type="text" id="cfg-acc-${idx}" value="${escapeHtml(s.accent || '#38bdf8')}" /></div>
+          ${s.mode === "mc_ping" ? `
+            <div class="field"><label>Server IP / Host</label><input type="text" id="cfg-host-${idx}" value="${escapeHtml(s.mc_host || '')}" /></div>
+            <div class="field"><label>Port</label><input type="number" id="cfg-port-${idx}" value="${s.mc_port ?? 25565}" /></div>
+          ` : `
+            <div class="field"><label>Panel URL</label><input type="text" id="cfg-url-${idx}" value="${escapeHtml(s.panel_url || '')}" /></div>
+            <div class="field"><label>Server ID</label><input type="text" id="cfg-id-${idx}" value="${escapeHtml(s.server_id || '')}" /></div>
+            <div class="field full"><label>Client API Key (stored locally only)</label><input type="password" id="cfg-key-${idx}" value="${escapeHtml(s.api_key || '')}" placeholder="ptlc_..." /></div>
+            <div class="field full">
+              <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                <input type="checkbox" id="cfg-chat-${idx}" ${s.stream_chat ? "checked" : ""} /> Extract live player chat into Live Chat tab
+              </label>
+            </div>
+          `}
+        </div>`).join("");
+
+      body.innerHTML = netHtml + alertsHtml + srvsHtml;
+    }
+
+    function captureDraftFromInputs() {
+      if (!editableConfig) return;
+      const g = (id) => document.getElementById(id);
+      if (g("cfg-net-name")) {
+        editableConfig.network = {
+          name: g("cfg-net-name").value.trim() || "Clasher Network",
+          mc_host: g("cfg-net-host").value.trim(),
+          mc_port: parseInt(g("cfg-net-port").value, 10) || 25565
+        };
+      }
+      if (g("cfg-webhook")) {
+        editableConfig.alerts = {
+          discord_webhook: g("cfg-webhook").value.trim(),
+          cpu_percent_threshold: parseInt(g("cfg-cpu-th").value, 10) || 95,
+          disk_percent_threshold: parseInt(g("cfg-disk-th").value, 10) || 90,
+          highlight_keywords: g("cfg-keywords").value.split(",").map(x => x.trim()).filter(Boolean)
+        };
+      }
+      (editableConfig.servers || []).forEach((s, idx) => {
+        if (!g(`cfg-lbl-${idx}`)) return;
+        s.label = g(`cfg-lbl-${idx}`).value.trim() || s.key;
+        s.accent = g(`cfg-acc-${idx}`).value.trim() || "#38bdf8";
+        if (s.mode === "mc_ping") {
+          s.mc_host = g(`cfg-host-${idx}`).value.trim();
+          s.mc_port = parseInt(g(`cfg-port-${idx}`).value, 10) || 25565;
+        } else {
+          s.panel_url = g(`cfg-url-${idx}`).value.trim();
+          s.server_id = g(`cfg-id-${idx}`).value.trim();
+          s.api_key = g(`cfg-key-${idx}`).value.trim();
+          s.stream_chat = !!g(`cfg-chat-${idx}`).checked;
+        }
+      });
     }
 
     async function openSettings() {
       const res = await fetch("/api/config", { cache: "no-store" });
       editableConfig = await res.json();
-      const alerts = editableConfig.alerts || {};
-      const body = document.getElementById("settingsBody");
-      const alertsHtml = `
-        <div class="srv-cfg">
-          <h3>🔔 Smart Alerts &amp; Discord Webhook</h3>
-          <div class="field" style="grid-column: 1 / -1;">
-            <label>Discord Webhook URL (optional — sends phone alerts on crash, high CPU/Disk, &amp; new peak)</label>
-            <input type="text" id="cfg-webhook" value="${escapeHtml(alerts.discord_webhook || '')}" placeholder="https://discord.com/api/webhooks/..." />
-          </div>
-          <div class="field"><label>CPU Alert Threshold (% of limit)</label><input type="number" id="cfg-cpu-th" value="${alerts.cpu_percent_threshold ?? 95}" /></div>
-          <div class="field"><label>Disk Alert Threshold (%)</label><input type="number" id="cfg-disk-th" value="${alerts.disk_percent_threshold ?? 90}" /></div>
-          <div class="field" style="grid-column: 1 / -1;">
-            <label>Chat Highlight Keywords (comma-separated)</label>
-            <input type="text" id="cfg-keywords" value="${escapeHtml((alerts.highlight_keywords || []).join(', '))}" />
-          </div>
-        </div>`;
-
-      const srvsHtml = editableConfig.servers.map((s, idx) => {
-        if (s.mode === "mc_ping") {
-          return `
-            <div class="srv-cfg">
-              <h3>${escapeHtml(s.label)} — Direct Live Ping (No API Key)</h3>
-              <div class="field"><label>Server IP / Host</label><input type="text" id="cfg-host-${idx}" value="${escapeHtml(s.mc_host || '')}" /></div>
-              <div class="field"><label>Port</label><input type="text" id="cfg-port-${idx}" value="${escapeHtml(s.mc_port || 25565)}" /></div>
-            </div>`;
-        }
-        return `
-          <div class="srv-cfg">
-            <h3>${escapeHtml(s.label)} — Pterodactyl WebSocket</h3>
-            <div class="field"><label>Panel URL</label><input type="text" id="cfg-url-${idx}" value="${escapeHtml(s.panel_url || '')}" /></div>
-            <div class="field"><label>Server ID</label><input type="text" id="cfg-id-${idx}" value="${escapeHtml(s.server_id || '')}" /></div>
-            <div class="field" style="grid-column: 1 / -1;"><label>Client API Key</label><input type="password" id="cfg-key-${idx}" value="${escapeHtml(s.api_key || '')}" placeholder="ptlc_..." /></div>
-          </div>`;
-      }).join("");
-
-      body.innerHTML = alertsHtml + srvsHtml;
+      renderSettingsBody();
       document.getElementById("settingsModal").classList.add("open");
     }
-
     function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
 
-    async function saveSettings() {
-      editableConfig.alerts = {
-        discord_webhook: document.getElementById("cfg-webhook").value.trim(),
-        cpu_percent_threshold: parseInt(document.getElementById("cfg-cpu-th").value, 10) || 95,
-        disk_percent_threshold: parseInt(document.getElementById("cfg-disk-th").value, 10) || 90,
-        highlight_keywords: document.getElementById("cfg-keywords").value.split(",").map(x => x.trim()).filter(Boolean)
-      };
-      editableConfig.servers.forEach((s, idx) => {
-        if (s.mode === "mc_ping") {
-          s.mc_host = document.getElementById(`cfg-host-${idx}`).value.trim();
-          s.mc_port = parseInt(document.getElementById(`cfg-port-${idx}`).value.trim(), 10) || 25565;
-        } else {
-          s.panel_url = document.getElementById(`cfg-url-${idx}`).value.trim();
-          s.server_id = document.getElementById(`cfg-id-${idx}`).value.trim();
-          s.api_key = document.getElementById(`cfg-key-${idx}`).value.trim();
-        }
-      });
-      await fetch("/api/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(editableConfig) });
-      closeSettings();
-      setTimeout(poll, 1000);
+    function addServerDraft(mode) {
+      captureDraftFromInputs();
+      const idx = (editableConfig.servers || []).length + 1;
+      editableConfig.servers.push(
+        mode === "mc_ping"
+          ? { key: `node_${idx}`, label: `New Server ${idx}`, mode: "mc_ping", mc_host: "", mc_port: 25565, accent: "#a855f7", stream_chat: false }
+          : { key: `ptero_${idx}`, label: `New Panel Server ${idx}`, mode: "pterodactyl", panel_url: "https://", server_id: "", api_key: "", accent: "#38bdf8", stream_chat: false }
+      );
+      renderSettingsBody();
     }
 
+    function removeServerDraft(idx) {
+      captureDraftFromInputs();
+      editableConfig.servers.splice(idx, 1);
+      renderSettingsBody();
+    }
+
+    async function testDiscordWebhook() {
+      const url = document.getElementById("cfg-webhook")?.value.trim() || "";
+      if (!url) { showToast("Enter a Discord Webhook URL first", "warn"); return; }
+      const res = await fetch("/api/webhook/test", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url })
+      });
+      const j = await res.json();
+      showToast(j.ok ? j.message : `Webhook error: ${j.error}`, j.ok ? "success" : "danger");
+    }
+
+    async function saveSettings() {
+      captureDraftFromInputs();
+      const res = await fetch("/api/config", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(editableConfig)
+      });
+      const j = await res.json();
+      if (j.ok) {
+        closeSettings();
+        showToast("Settings saved — reconnecting WebSockets...", "success");
+        setTimeout(() => poll(), 900);
+      } else {
+        showToast(`Save failed: ${j.error}`, "danger");
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Command Palette (Ctrl+K) & Keyboard Shortcuts
+    // ------------------------------------------------------------------
+    function getPaletteCommands() {
+      return [
+        { name: "Switch Timeframe → Live", hint: "Range", run: () => setRange("live") },
+        { name: "Switch Timeframe → 15 Minutes", hint: "Range", run: () => setRange("15m") },
+        { name: "Switch Timeframe → 1 Hour", hint: "Range", run: () => setRange("1h") },
+        { name: "Switch Timeframe → 6 Hours", hint: "Range", run: () => setRange("6h") },
+        { name: "Switch Timeframe → 24 Hours", hint: "Range", run: () => setRange("24h") },
+        { name: "Open Panel Settings", hint: "Config", run: () => openSettings() },
+        { name: "Toggle Sound Alerts", hint: "Audio", run: () => toggleSound() },
+        { name: "Toggle Browser Notifications", hint: "Notify", run: () => toggleNotify() },
+        { name: "Show 24h Peak Hours Heatmap", hint: "Analytics", run: () => setIntelTab("heatmap") },
+        { name: "Show Crash & Lag Diagnostics", hint: "Analytics", run: () => setIntelTab("diagnostics") },
+        { name: "Show Player Join/Leave Activity", hint: "Analytics", run: () => setIntelTab("activity") },
+        { name: "Show Admin Command Audit Log", hint: "Security", run: () => setIntelTab("audit") },
+        { name: "Export Current Stream (.txt)", hint: "Export", run: () => exportLogs() },
+        { name: "Sync Dashboard Now", hint: "Refresh", run: () => poll(true) },
+        { name: "Reset Server Card Layout Order", hint: "UI", run: () => { cardOrder = []; localStorage.removeItem("wpc_card_order"); if (latestData) renderServers(latestData.servers); showToast("Layout reset", "info"); } },
+      ];
+    }
+
+    let filteredPalette = [];
+    function openPalette() {
+      const m = document.getElementById("paletteModal");
+      m.classList.add("open");
+      const inp = document.getElementById("paletteInput");
+      inp.value = "";
+      paletteIdx = 0;
+      renderPalette();
+      setTimeout(() => inp.focus(), 20);
+    }
+    function closePalette() { document.getElementById("paletteModal").classList.remove("open"); }
+    function renderPalette() {
+      const q = document.getElementById("paletteInput").value.trim().toLowerCase();
+      filteredPalette = getPaletteCommands().filter(c => c.name.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q));
+      paletteIdx = Math.min(paletteIdx, Math.max(0, filteredPalette.length - 1));
+      document.getElementById("paletteList").innerHTML = filteredPalette.map((c, i) => `
+        <div class="palette-item${i === paletteIdx ? " selected" : ""}" onclick="runPaletteItem(${i})">
+          <span>${escapeHtml(c.name)}</span>
+          <span class="kbd">${escapeHtml(c.hint)}</span>
+        </div>`).join("");
+    }
+    function runPaletteItem(i) {
+      const item = filteredPalette[i];
+      closePalette();
+      if (item) item.run();
+    }
+    function handlePaletteKey(e) {
+      if (e.key === "ArrowDown") { e.preventDefault(); paletteIdx = (paletteIdx + 1) % Math.max(1, filteredPalette.length); renderPalette(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); paletteIdx = (paletteIdx - 1 + filteredPalette.length) % Math.max(1, filteredPalette.length); renderPalette(); }
+      else if (e.key === "Enter") { e.preventDefault(); runPaletteItem(paletteIdx); }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openPalette();
+        return;
+      }
+      if (e.key === "Escape") { closePalette(); closeSettings(); closeConfirm(); return; }
+      const tag = (document.activeElement?.tagName || "").toLowerCase();
+      if (["input", "textarea", "select"].includes(tag)) return;
+      if (["1", "2", "3", "4"].includes(e.key)) {
+        const tabs = document.querySelectorAll("#streamTabs .tab");
+        const btn = tabs[parseInt(e.key, 10) - 1];
+        if (btn) btn.click();
+      }
+    });
+
+    // Boot
+    syncToggleButtons();
+    connectSSE();
     poll();
-    setInterval(poll, 5000);
+    setInterval(() => poll(), 5000);
   </script>
 </body>
 </html>
