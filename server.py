@@ -184,7 +184,7 @@ def ptero_request(panel_url: str, api_key: str, path: str, method: str = "GET", 
             "Authorization": f"Bearer {api_key}",
             "Accept": "application/json",
             "Content-Type": "application/json",
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "User-Agent": "WebPanelControl/1.0",
         },
     )
     with urllib.request.urlopen(req, timeout=6) as resp:
