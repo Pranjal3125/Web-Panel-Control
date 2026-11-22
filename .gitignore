@@ -1,0 +1,16 @@
+# Local credentials & runtime state — NEVER commit!
+panel_config.json
+clasher_peak_stats.json
+*.tmp
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

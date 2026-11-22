@@ -1,0 +1,51 @@
+{
+  "network": {
+    "name": "Clasher Network",
+    "mc_host": "play.clashernetwork.fun",
+    "mc_port": 25565
+  },
+  "servers": [
+    {
+      "key": "proxy",
+      "label": "Proxy (Velocity)",
+      "mode": "pterodactyl",
+      "panel_url": "https://panel.example.com",
+      "server_id": "PROXY_SERVER_ID",
+      "api_key": "",
+      "mc_host": "play.example.com",
+      "mc_port": 25565,
+      "stream_chat": false,
+      "accent": "#38bdf8"
+    },
+    {
+      "key": "survival",
+      "label": "Survival",
+      "mode": "pterodactyl",
+      "panel_url": "https://panel.example.com",
+      "server_id": "SURVIVAL_SERVER_ID",
+      "api_key": "",
+      "mc_host": "survival.example.com",
+      "mc_port": 25565,
+      "stream_chat": true,
+      "accent": "#10b981"
+    },
+    {
+      "key": "boxpvp",
+      "label": "BoxPvP",
+      "mode": "mc_ping",
+      "mc_host": "boxpvp.example.com",
+      "mc_port": 25565,
+      "stream_chat": false,
+      "accent": "#f59e0b"
+    },
+    {
+      "key": "hub",
+      "label": "Hub / Lobby",
+      "mode": "mc_ping",
+      "mc_host": "hub.example.com",
+      "mc_port": 25565,
+      "stream_chat": false,
+      "accent": "#a855f7"
+    }
+  ]
+}
