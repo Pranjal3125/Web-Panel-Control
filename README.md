@@ -1,6 +1,6 @@
 <div align="center">
 
-# ClasherControl
+# Web Panel Control
 
 ### Zero-Dependency Multi-Host Minecraft Network Admin Control Center
 
@@ -11,7 +11,7 @@ A lightweight, local-first real-time monitoring dashboard for multi-host Minecra
 ![Protocol](https://img.shields.io/badge/Protocol-MC%20SLP%20%2B%20RFC%206455%20WS-38bdf8)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 
-[Source](https://github.com/Pranjal3125/ClasherControl) · [Issues](https://github.com/Pranjal3125/ClasherControl/issues) · [Releases](https://github.com/Pranjal3125/ClasherControl/releases)
+[Source](https://github.com/Pranjal3125/Web-Panel-Control) · [Issues](https://github.com/Pranjal3125/Web-Panel-Control/issues) · [Releases](https://github.com/Pranjal3125/Web-Panel-Control/releases)
 
 </div>
 
@@ -35,8 +35,8 @@ A lightweight, local-first real-time monitoring dashboard for multi-host Minecra
 ### Run on Windows
 1. Clone the repository:
    ```bash
-   git clone https://github.com/Pranjal3125/ClasherControl.git
-   cd ClasherControl
+   git clone https://github.com/Pranjal3125/Web-Panel-Control.git
+   cd Web-Panel-Control
    ```
 2. Double-click **`start.bat`** (or run `python server.py`).
 3. Your browser opens automatically at `http://127.0.0.1:8766/`.

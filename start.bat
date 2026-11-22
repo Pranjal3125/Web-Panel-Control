@@ -1,6 +1,6 @@
 @echo off
-title ClasherControl - Admin Control Center
-echo Starting ClasherControl on http://127.0.0.1:8766/ ...
+title Web Panel Control - Admin Control Center
+echo Starting Web Panel Control on http://127.0.0.1:8766/ ...
 echo Press Ctrl+C to stop.
 echo.
 
