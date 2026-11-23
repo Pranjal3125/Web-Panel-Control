@@ -1,10 +1,14 @@
 <div align="center">
 
+![Web Panel Control v2.0 Showcase](assets/banner.jpg)
+
 # Web Panel Control `v2.0.0`
 
 ### Zero-Dependency Real-Time Multi-Host Minecraft Network Control Center
 
 A local-first, modular observability and administration suite for multi-host Minecraft networks — built with **zero external dependencies** using Python's standard library, **Server-Sent Events (SSE) real-time push**, **RFC 6455 compliant Pterodactyl WebSockets**, **SQLite WAL 24-hour analytics & heatmaps**, **automated crash/lag/TPS log intelligence**, and **0-second-cache direct TCP pings**.
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-10b981?style=for-the-badge&logo=github)](https://pranjal3125.github.io/Web-Panel-Control/)
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Dependencies](https://img.shields.io/badge/External%20Deps-Zero-brightgreen)
@@ -13,7 +17,7 @@ A local-first, modular observability and administration suite for multi-host Min
 ![Tests](https://img.shields.io/badge/Tests-unittest%20Passing-10b981)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 
-[Source](https://github.com/Pranjal3125/Web-Panel-Control) · [Issues](https://github.com/Pranjal3125/Web-Panel-Control/issues) · [Releases](https://github.com/Pranjal3125/Web-Panel-Control/releases)
+[**Live Interactive Demo**](https://pranjal3125.github.io/Web-Panel-Control/) · [Source](https://github.com/Pranjal3125/Web-Panel-Control) · [Issues](https://github.com/Pranjal3125/Web-Panel-Control/issues) · [Releases](https://github.com/Pranjal3125/Web-Panel-Control/releases)
 
 </div>
 

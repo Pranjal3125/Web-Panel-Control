@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Web Panel Control v2.0 • Clasher Network</title>
+  <meta name="description" content="Zero-dependency real-time multi-host Minecraft telemetry, RFC 6455 WebSocket streaming, 24h SQLite analytics, log diagnostics & admin control center." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Web Panel Control v2.0 • Live Interactive Demo" />
+  <meta property="og:description" content="Zero-dependency real-time multi-host Minecraft server observability & control dashboard — built in pure Python stdlib." />
+  <meta property="og:url" content="https://pranjal3125.github.io/Web-Panel-Control/" />
+  <meta property="og:image" content="https://pranjal3125.github.io/Web-Panel-Control/assets/banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Web Panel Control v2.0 • Live Interactive Demo" />
+  <meta name="twitter:description" content="Real-time multi-host Minecraft telemetry, RFC 6455 WebSockets, SSE push, 24h heatmap & log diagnostics." />
+  <meta name="twitter:image" content="https://pranjal3125.github.io/Web-Panel-Control/assets/banner.jpg" />
   <style>
     :root {
       --bg: #050811;
@@ -61,6 +71,12 @@
       font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
       background: rgba(56,189,248,0.14); color: var(--cyan); border: 1px solid rgba(56,189,248,0.3);
       font-family: ui-monospace, monospace;
+    }
+    .demo-tag {
+      font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(168,85,247,0.22), rgba(56,189,248,0.22));
+      color: #e9d5ff; border: 1px solid rgba(168,85,247,0.45);
+      font-family: ui-monospace, monospace; display: none;
     }
     .brand .sub {
       font-size: 11.5px; color: var(--muted); font-family: ui-monospace, monospace;
@@ -338,6 +354,7 @@
           <div class="brand-title-row">
             <h1 id="brandTitle">Web Panel Control • Clasher Network</h1>
             <span class="ver-tag" id="verTag">v2.0.0</span>
+            <span class="demo-tag" id="demoTag" title="Interactive GitHub Pages showcase with real live player count from play.clashernetwork.fun">✨ LIVE DEMO</span>
           </div>
           <div class="sub">
             <span id="sseDot" class="live-dot"></span>
@@ -375,6 +392,7 @@
       </div>
 
       <div class="actions">
+        <a id="ghBtn" class="btn" href="https://github.com/Pranjal3125/Web-Panel-Control" target="_blank" rel="noopener noreferrer" style="display:none; text-decoration:none;">⭐ GitHub ↗</a>
         <button class="btn" onclick="openPalette()" title="Quick Command Palette (Ctrl+K)">⌘ Palette <span class="kbd">Ctrl+K</span></button>
         <button class="btn" id="soundBtn" onclick="toggleSound()" title="Synthesized Sound Alerts">🔇 Sound</button>
         <button class="btn" id="notifyBtn" onclick="toggleNotify()" title="Desktop Browser Notifications">🔔 Notify</button>
@@ -545,6 +563,7 @@
     let editableConfig = null;
     let sseConnected = false;
     let sseSource = null;
+    let demoMode = false;
     let draggedKey = null;
     let pendingConfirmFn = null;
     let paletteIdx = 0;
@@ -1426,6 +1445,18 @@
     }
 
     function exportLogs() {
+      if (demoMode) {
+        const lines = getCurrentStreamLines();
+        const txt = lines.map(l => `[${l.time}] [${l.server}] ${l.text}`).join("\n");
+        const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `wpc-demo-${activeStream.replace(":", "_")}.txt`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        showToast(`Exported ${lines.length} lines (.txt)`, "success");
+        return;
+      }
       window.location.href = `/api/export?stream=${encodeURIComponent(activeStream)}`;
       showToast("Downloading log export...", "info");
     }
@@ -1441,10 +1472,14 @@
       });
       document.querySelectorAll(".macro-btn").forEach(b => b.disabled = !unlocked);
       document.querySelectorAll(".inline-admin").forEach(b => b.style.display = unlocked ? "inline-flex" : "none");
-      showToast(unlocked ? "Admin Actions UNLOCKED — use responsibly" : "Admin Actions locked", unlocked ? "warn" : "info");
+      showToast(unlocked ? (demoMode ? "Sandbox Admin Actions UNLOCKED — try running tps, list, or say!" : "Admin Actions UNLOCKED — use responsibly") : "Admin Actions locked", unlocked ? "warn" : "info");
     }
 
     async function quickCmd(serverKey, cmd) {
+      if (demoMode) {
+        DemoEngine.handleCommand(serverKey, cmd);
+        return;
+      }
       try {
         const res = await fetch("/api/command", {
           method: "POST", headers: { "Content-Type": "application/json" },
@@ -1513,6 +1548,10 @@
 
     function requestPowerFor(serverKey, signal) {
       const run = async () => {
+        if (demoMode) {
+          DemoEngine.handlePower(serverKey, signal);
+          return;
+        }
         try {
           const res = await fetch("/api/power", {
             method: "POST", headers: { "Content-Type": "application/json" },
@@ -1526,13 +1565,21 @@
       if (signal === "start") { run(); return; }
       openConfirm(
         `Confirm ${signal.toUpperCase()} — ${serverKey.toUpperCase()}`,
-        `Are you sure you want to send "${signal.toUpperCase()}" to ${serverKey}? Connected players on this node will be disconnected.`,
+        demoMode
+          ? `Simulate "${signal.toUpperCase()}" on ${serverKey} in this interactive sandbox? (No live production server will be affected.)`
+          : `Are you sure you want to send "${signal.toUpperCase()}" to ${serverKey}? Connected players on this node will be disconnected.`,
         run,
         true
       );
     }
 
     async function clearAlerts() {
+      if (demoMode) {
+        DemoEngine.alerts = [];
+        renderDashboardPayload(DemoEngine.buildSnapshot(activeRange));
+        showToast("Alert feed cleared", "info");
+        return;
+      }
       await fetch("/api/alerts/clear", { method: "POST" });
       showToast("Alert feed cleared", "info");
       poll();
@@ -1591,41 +1638,53 @@
       };
     }
 
+    function renderDashboardPayload(data, manual = false) {
+      latestData = data;
+      const net = latestData.network || {};
+      const netName = net.name || "Clasher Network";
+      document.getElementById("brandTitle").textContent = `Web Panel Control • ${netName}`;
+      document.getElementById("verTag").textContent = `v${latestData.version || "2.0.0"}`;
+      if (net.icon) document.getElementById("netIcon").src = net.icon;
+
+      document.getElementById("netPlayers").textContent = net.online ? `${net.players_online} / ${net.players_max}` : "OFFLINE";
+      document.getElementById("netPlayers").style.color = net.online ? "var(--green)" : "var(--red)";
+      document.getElementById("netMotdSub").textContent = net.version || "direct tcp";
+      document.getElementById("netPeak").textContent = net.all_time_peak ?? 81;
+      document.getElementById("netPeakAt").textContent = net.all_time_peak_at || "record";
+      document.getElementById("netPing").textContent = net.latency_ms != null ? `${net.latency_ms} ms` : "-- ms";
+      document.getElementById("netAvgPing").textContent = net.summary?.avg_latency_ms ? `avg ${net.summary.avg_latency_ms} ms` : (demoMode ? "live public ping" : "0s cache");
+      document.getElementById("netUptime").textContent = `${net.uptime_pct ?? 100}%`;
+
+      const hs = latestData.health_score ?? 100;
+      const hsEl = document.getElementById("healthScore");
+      hsEl.textContent = String(hs);
+      hsEl.style.color = hs >= 85 ? "var(--green)" : hs >= 60 ? "var(--gold)" : "var(--red)";
+      document.getElementById("healthSub").textContent = hs >= 85 ? "all nominal" : hs >= 60 ? "degraded" : "attention!";
+
+      const streamTag = demoMode
+        ? (net.live_fetched ? "Live Clasher Ping + Sandbox" : "Interactive Sandbox")
+        : (sseConnected ? "SSE Realtime" : "Sync Polling");
+      document.getElementById("netSub").textContent = `${net.mc_host || "play.clashernetwork.fun"} • ${streamTag} • ${new Date().toLocaleTimeString()}`;
+      document.title = net.online ? `🟢 ${net.players_online}/${net.players_max} • ${netName}` : `🔴 Offline • ${netName}`;
+
+      syncStreamTabsAndTargets(latestData.servers || []);
+      renderOverview(net, latestData.servers || []);
+      renderIntelPanel();
+      renderServers(latestData.servers || []);
+      renderTerminal();
+      if (manual) showToast(demoMode ? "Live demo synced" : "Dashboard synced", "info");
+    }
+
     async function poll(manual = false) {
+      if (demoMode) {
+        if (manual) await DemoEngine.fetchLiveNetwork();
+        renderDashboardPayload(DemoEngine.buildSnapshot(activeRange), manual);
+        return;
+      }
       try {
         const res = await fetch(`/api/dashboard?range=${activeRange}&t=${Date.now()}`, { cache: "no-store" });
-        latestData = await res.json();
-        const net = latestData.network || {};
-        const netName = net.name || "Clasher Network";
-        document.getElementById("brandTitle").textContent = `Web Panel Control • ${netName}`;
-        document.getElementById("verTag").textContent = `v${latestData.version || "2.0.0"}`;
-        if (net.icon) document.getElementById("netIcon").src = net.icon;
-
-        document.getElementById("netPlayers").textContent = net.online ? `${net.players_online} / ${net.players_max}` : "OFFLINE";
-        document.getElementById("netPlayers").style.color = net.online ? "var(--green)" : "var(--red)";
-        document.getElementById("netMotdSub").textContent = net.version || "direct tcp";
-        document.getElementById("netPeak").textContent = net.all_time_peak ?? 81;
-        document.getElementById("netPeakAt").textContent = net.all_time_peak_at || "record";
-        document.getElementById("netPing").textContent = net.latency_ms != null ? `${net.latency_ms} ms` : "-- ms";
-        document.getElementById("netAvgPing").textContent = net.summary?.avg_latency_ms ? `avg ${net.summary.avg_latency_ms} ms` : "0s cache";
-        document.getElementById("netUptime").textContent = `${net.uptime_pct ?? 100}%`;
-
-        const hs = latestData.health_score ?? 100;
-        const hsEl = document.getElementById("healthScore");
-        hsEl.textContent = String(hs);
-        hsEl.style.color = hs >= 85 ? "var(--green)" : hs >= 60 ? "var(--gold)" : "var(--red)";
-        document.getElementById("healthSub").textContent = hs >= 85 ? "all nominal" : hs >= 60 ? "degraded" : "attention!";
-
-        const streamTag = sseConnected ? "SSE Realtime" : "Sync Polling";
-        document.getElementById("netSub").textContent = `${net.mc_host || "play.clashernetwork.fun"} • ${streamTag} • ${new Date().toLocaleTimeString()}`;
-        document.title = net.online ? `🟢 ${net.players_online}/${net.players_max} • ${netName}` : `🔴 Offline • ${netName}`;
-
-        syncStreamTabsAndTargets(latestData.servers || []);
-        renderOverview(net, latestData.servers || []);
-        renderIntelPanel();
-        renderServers(latestData.servers || []);
-        renderTerminal();
-        if (manual) showToast("Dashboard synced", "info");
+        const data = await res.json();
+        renderDashboardPayload(data, manual);
       } catch (e) {
         document.getElementById("sseDot").className = "live-dot offline";
         document.getElementById("netSub").textContent = "Local backend unreachable — retrying...";
@@ -1727,6 +1786,12 @@
     }
 
     async function openSettings() {
+      if (demoMode) {
+        editableConfig = JSON.parse(JSON.stringify(DemoEngine.config));
+        renderSettingsBody();
+        document.getElementById("settingsModal").classList.add("open");
+        return;
+      }
       const res = await fetch("/api/config", { cache: "no-store" });
       editableConfig = await res.json();
       renderSettingsBody();
@@ -1753,6 +1818,11 @@
 
     async function testDiscordWebhook() {
       const url = document.getElementById("cfg-webhook")?.value.trim() || "";
+      if (demoMode) {
+        DemoEngine.pushAlert("success", "⚡ Demo Webhook Test", "Simulated Discord embed delivered (run locally with python server.py for real webhooks).");
+        showToast("Simulated Discord test alert triggered in Sandbox!", "success");
+        return;
+      }
       if (!url) { showToast("Enter a Discord Webhook URL first", "warn"); return; }
       const res = await fetch("/api/webhook/test", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url })
@@ -1763,6 +1833,13 @@
 
     async function saveSettings() {
       captureDraftFromInputs();
+      if (demoMode) {
+        DemoEngine.applyConfig(editableConfig);
+        closeSettings();
+        showToast("Sandbox settings updated!", "success");
+        renderDashboardPayload(DemoEngine.buildSnapshot(activeRange));
+        return;
+      }
       const res = await fetch("/api/config", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(editableConfig)
       });
@@ -1847,11 +1924,419 @@
       }
     });
 
-    // Boot
-    syncToggleButtons();
-    connectSSE();
-    poll();
-    setInterval(() => poll(), 5000);
+    // ------------------------------------------------------------------
+    // Built-In Interactive Live Demo Engine (for GitHub Pages / Static Share)
+    // Fetches REAL live player count & icon from play.clashernetwork.fun via CORS
+    // while running a safe, zero-secret interactive sandbox for all v2.0 features.
+    // ------------------------------------------------------------------
+    const DEMO_SVG_ICON = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#38bdf8'/><stop offset='100%' stop-color='#10b981'/></linearGradient></defs><rect width='64' height='64' rx='14' fill='#080d1a'/><rect x='3' y='3' width='58' height='58' rx='12' fill='none' stroke='url(#g)' stroke-width='3'/><text x='32' y='41' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='26' fill='#f8fafc'>CN</text></svg>`
+    );
+
+    const DemoEngine = {
+      liveNet: { online: true, players_online: 34, players_max: 100, latency_ms: 68, version: "Paper 1.21.11", icon: DEMO_SVG_ICON, live_fetched: false },
+      config: {
+        network: { name: "Clasher Network", mc_host: "play.clashernetwork.fun", mc_port: 25565 },
+        alerts: {
+          discord_webhook: "",
+          cpu_percent_threshold: 95,
+          disk_percent_threshold: 90,
+          highlight_keywords: ["ANTICHEAT", "hacker", "hack", "scam", "dupe", "lag", "admin", "staff", "ERROR", "WARN"]
+        },
+        servers: [
+          { key: "proxy", label: "Proxy (Velocity)", mode: "pterodactyl", panel_url: "https://panel.example.com", server_id: "demo-proxy", api_key: "", accent: "#38bdf8", stream_chat: false },
+          { key: "survival", label: "Survival (ClasherNetwork)", mode: "pterodactyl", panel_url: "https://panel.example.com", server_id: "demo-survival", api_key: "", accent: "#10b981", stream_chat: true },
+          { key: "boxpvp", label: "BoxPvP (Discord Host)", mode: "mc_ping", mc_host: "boxpvp.clashernetwork.fun", mc_port: 25565, accent: "#f59e0b", stream_chat: false },
+          { key: "hub", label: "Hub (Discord Host)", mode: "mc_ping", mc_host: "hub.clashernetwork.fun", mc_port: 25565, accent: "#a855f7", stream_chat: false }
+        ]
+      },
+      states: { proxy: "running", survival: "running", boxpvp: "running", hub: "running" },
+      tps: { survival: { m1: 20.0, m5: 19.98, m15: 19.95, time: "" } },
+      uptimes: { proxy: 224800, survival: 52320 },
+      liveHist: { network: [], proxy: [], survival: [], boxpvp: [], hub: [] },
+      chat: [],
+      consoles: { proxy: [], survival: [] },
+      alerts: [],
+      diagnostics: [],
+      activity: [],
+      audit: [],
+      streamIdx: 0,
+
+      nowStr() { return new Date().toLocaleTimeString([], { hour12: false }); },
+
+      init() {
+        const now = Math.floor(Date.now() / 1000);
+        this.tps.survival.time = this.nowStr();
+        for (let i = 28; i >= 0; i--) {
+          const t = now - i * 5;
+          const wave = Math.sin(i / 4) * 4;
+          const pTotal = Math.max(8, Math.round(this.liveNet.players_online + wave));
+          const pBox = Math.max(2, Math.round(pTotal * 0.45 + Math.cos(i / 3) * 2));
+          const pHub = Math.max(1, Math.round(pTotal * 0.12));
+          this.liveHist.network.push({ t, players: pTotal, latency_ms: Math.round(64 + Math.sin(i / 3) * 14) });
+          this.liveHist.proxy.push({ t, cpu: +(34 + Math.sin(i / 3) * 12 + Math.random() * 5).toFixed(1), ram_mb: Math.round(2480 + Math.sin(i / 5) * 120) });
+          this.liveHist.survival.push({ t, cpu: +(54 + Math.cos(i / 3.5) * 18 + Math.random() * 6).toFixed(1), ram_mb: Math.round(14100 + Math.sin(i / 6) * 450) });
+          this.liveHist.boxpvp.push({ t, players: pBox, latency_ms: Math.round(56 + Math.random() * 14) });
+          this.liveHist.hub.push({ t, players: pHub, latency_ms: Math.round(70 + Math.random() * 12) });
+        }
+
+        const t0 = this.nowStr();
+        this.chat = [
+          { time: t0, server_key: "survival", server: "Survival", text: "[Not Secure] [VIP] AaravMC » anyone trading netherite trim?", severity: "info" },
+          { time: t0, server_key: "survival", server: "Survival", text: "[Not Secure] [MEMBER] Krypto99 » gg on the ClasherBid auction!", severity: "info" },
+          { time: t0, server_key: "survival", server: "Survival", text: "[Not Secure] [ADMIN] Pranjal3125 » Event starting in 5 mins at /warp arena!", severity: "info" }
+        ];
+        this.consoles.survival = [
+          { time: t0, server_key: "survival", server: "Survival", text: "[INFO]: Done (4.82s)! For help, type \"help\"", severity: "info" },
+          { time: t0, server_key: "survival", server: "Survival", text: "[INFO]: [ClasherBid] Vault economy hooked successfully (atomic rollback enabled).", severity: "info" },
+          { time: t0, server_key: "survival", server: "Survival", text: "[INFO]: TPS from last 1m, 5m, 15m: *20.0, *19.98, 19.95", severity: "info" },
+          { time: t0, server_key: "survival", server: "Survival", text: "[WARN]: ANTICHEAT > .SpeedTester9 failed BedrockSpeed (x2) [statistical]", severity: "anticheat" },
+          ...this.chat
+        ];
+        this.consoles.proxy = [
+          { time: t0, server_key: "proxy", server: "Proxy", text: "[INFO]: Listening on /0.0.0.0:25565 (Velocity 3.4.0)", severity: "info" },
+          { time: t0, server_key: "proxy", server: "Proxy", text: "[INFO]: [connected player] AaravMC has connected to server survival", severity: "info" },
+          { time: t0, server_key: "proxy", server: "Proxy", text: "[INFO]: [connected player] BlazePvP has connected to server boxpvp", severity: "info" }
+        ];
+        this.alerts = [
+          { id: "demo-1", time: t0, level: "success", title: "✨ Live Interactive Demo Ready", message: "Real player count is fetched live from play.clashernetwork.fun. Try Ctrl+K, drag cards, hover charts, or unlock Admin Actions!" }
+        ];
+        this.diagnostics = [
+          { time: t0, level: "warn", server_key: "survival", server: "Survival", title: "Anti-Cheat Trigger on Survival", message: "ANTICHEAT > .SpeedTester9 failed BedrockSpeed (x2) [statistical]" }
+        ];
+        this.activity = [
+          { time: t0, type: "switch", player: "BlazePvP", detail: "switched → boxpvp" },
+          { time: t0, type: "join", player: "AaravMC", detail: "joined Survival (ClasherNetwork)" },
+          { time: t0, type: "join", player: "Krypto99", detail: "joined Survival (ClasherNetwork)" }
+        ];
+        this.audit = [
+          { time: t0, server: "Survival (ClasherNetwork)", actor: "Pranjal3125", command: "/tps" }
+        ];
+      },
+
+      async fetchLiveNetwork() {
+        try {
+          const host = (this.config.network.mc_host || "play.clashernetwork.fun").trim();
+          const res = await fetch(`https://api.mcsrvstat.us/3/${encodeURIComponent(host)}`, { cache: "no-store" });
+          if (!res.ok) return;
+          const d = await res.json();
+          if (d && typeof d.online === "boolean") {
+            this.liveNet.online = d.online;
+            if (d.online && d.players) {
+              this.liveNet.players_online = Number(d.players.online || 0);
+              this.liveNet.players_max = Number(d.players.max || 100);
+            }
+            if (d.icon) this.liveNet.icon = d.icon;
+            if (d.version) this.liveNet.version = String(d.version).slice(0, 28);
+            this.liveNet.live_fetched = true;
+          }
+        } catch (e) {}
+      },
+
+      tickMetrics() {
+        const now = Math.floor(Date.now() / 1000);
+        this.uptimes.proxy += 3;
+        this.uptimes.survival += 3;
+        const baseP = this.liveNet.online ? this.liveNet.players_online : 0;
+        const pBox = this.states.boxpvp === "running" ? Math.max(0, Math.round(baseP * 0.48 + (Math.random() * 2 - 1))) : 0;
+        const pHub = this.states.hub === "running" ? Math.max(0, Math.min(Math.max(0, baseP - pBox), Math.round(baseP * 0.14 + Math.random()))) : 0;
+        const netLat = Math.round(62 + Math.random() * 22);
+        this.liveNet.latency_ms = netLat;
+
+        const pushPt = (key, pt) => {
+          const arr = this.liveHist[key] || (this.liveHist[key] = []);
+          arr.push(pt);
+          if (arr.length > 60) arr.shift();
+        };
+        pushPt("network", { t: now, players: baseP, latency_ms: netLat });
+        pushPt("proxy", { t: now, cpu: this.states.proxy === "running" ? +(28 + Math.random() * 26).toFixed(1) : 0, ram_mb: this.states.proxy === "running" ? Math.round(2400 + Math.random() * 240) : 0 });
+        pushPt("survival", { t: now, cpu: this.states.survival === "running" ? +(45 + Math.random() * 34).toFixed(1) : 0, ram_mb: this.states.survival === "running" ? Math.round(13900 + Math.random() * 680) : 0 });
+        pushPt("boxpvp", { t: now, players: pBox, latency_ms: Math.round(52 + Math.random() * 18) });
+        pushPt("hub", { t: now, players: pHub, latency_ms: Math.round(68 + Math.random() * 16) });
+      },
+
+      tickStream() {
+        const samples = [
+          { tab: "chat", key: "survival", srv: "Survival", text: "[Not Secure] [MEMBER] RiyaPlays » who wants to team for BoxPvP?", sev: "info" },
+          { tab: "proxy", key: "proxy", srv: "Proxy", text: "[INFO]: [connected player] ShadowX has connected to server survival", sev: "info", act: { type: "switch", player: "ShadowX", detail: "switched → survival" } },
+          { tab: "chat", key: "survival", srv: "Survival", text: "[Not Secure] [VIP] DevCraft » lag zero hai aaj smooth chal raha!", sev: "info" },
+          { tab: "surv", key: "survival", srv: "Survival", text: "[INFO]: ShadowX joined the game", sev: "info", act: { type: "join", player: "ShadowX", detail: "joined Survival (ClasherNetwork)" } },
+          { tab: "surv", key: "survival", srv: "Survival", text: "[WARN]: Can't keep up! Is the server overloaded? Running 2140ms or 42 ticks behind", sev: "warn" },
+          { tab: "chat", key: "survival", srv: "Survival", text: "[Not Secure] [MEMBER] KabirOP » /ah check karo rare sword daali hai", sev: "info" },
+          { tab: "proxy", key: "proxy", srv: "Proxy", text: "[INFO]: [connected player] RiyaPlays has connected to server boxpvp", sev: "info", act: { type: "switch", player: "RiyaPlays", detail: "switched → boxpvp" } }
+        ];
+        const s = samples[this.streamIdx++ % samples.length];
+        const ts = this.nowStr();
+        const entry = { time: ts, server_key: s.key, server: s.srv, text: s.text, severity: s.sev };
+        if (s.key === "proxy") {
+          this.consoles.proxy.push(entry);
+          if (this.consoles.proxy.length > 200) this.consoles.proxy.shift();
+        } else {
+          this.consoles.survival.push(entry);
+          if (this.consoles.survival.length > 200) this.consoles.survival.shift();
+          if (s.tab === "chat") {
+            this.chat.push(entry);
+            if (this.chat.length > 200) this.chat.shift();
+          }
+        }
+        if (s.act) {
+          this.activity.unshift({ time: ts, ...s.act });
+          if (this.activity.length > 30) this.activity.pop();
+        }
+      },
+
+      rangeHistory(key, rng) {
+        if (rng === "live") return this.liveHist[key] || [];
+        const spans = { "15m": 900, "1h": 3600, "6h": 21600, "24h": 86400 };
+        const span = spans[rng] || 3600;
+        const pts = 48;
+        const now = Math.floor(Date.now() / 1000);
+        const out = [];
+        const curPlayers = Math.max(12, this.liveNet.players_online || 28);
+        for (let i = pts; i >= 0; i--) {
+          const t = now - Math.round((span * i) / pts);
+          const hour = new Date(t * 1000).getHours();
+          const diurnal = 0.45 + 0.55 * Math.max(0, Math.sin(((hour - 7) / 24) * Math.PI * 2));
+          if (key === "network") {
+            const p = i === 0 ? (this.liveNet.players_online || 0) : Math.max(4, Math.round(curPlayers * 1.45 * diurnal + Math.sin(i / 2.5) * 6));
+            out.push({ t, players: Math.min(81, p), latency_ms: Math.round(62 + Math.abs(Math.sin(i / 3)) * 28) });
+          } else if (key === "proxy") {
+            out.push({ t, cpu: +(25 + diurnal * 45 + Math.abs(Math.sin(i / 2)) * 18).toFixed(1), ram_mb: Math.round(2100 + diurnal * 650) });
+          } else if (key === "survival") {
+            out.push({ t, cpu: +(38 + diurnal * 70 + (i === 14 ? 55 : 0)).toFixed(1), ram_mb: Math.round(12200 + diurnal * 3200) });
+          } else if (key === "boxpvp") {
+            out.push({ t, players: Math.max(1, Math.round(curPlayers * 0.72 * diurnal)), latency_ms: Math.round(54 + Math.abs(Math.cos(i / 3)) * 18) });
+          } else {
+            out.push({ t, players: Math.max(0, Math.round(curPlayers * 0.22 * diurnal)), latency_ms: Math.round(70 + Math.abs(Math.sin(i / 4)) * 14) });
+          }
+        }
+        return out;
+      },
+
+      buildHeatmap() {
+        const now = Math.floor(Date.now() / 1000);
+        const curH = now - (now % 3600);
+        const profile = [28, 19, 12, 8, 6, 7, 11, 16, 22, 31, 38, 44, 49, 46, 42, 48, 56, 67, 74, 81, 76, 64, 49, 36];
+        const out = [];
+        for (let i = 23; i >= 0; i--) {
+          const ts = curH - i * 3600;
+          const hr = new Date(ts * 1000).getHours();
+          const peak = i === 0 ? Math.max(profile[hr], this.liveNet.players_online || 0) : profile[hr];
+          out.push({ hour: `${String(hr).padStart(2, "0")}:00`, epoch: ts, peak_players: peak, avg_players: +(peak * 0.78).toFixed(1), samples: 120 });
+        }
+        return out;
+      },
+
+      pushAlert(level, title, message) {
+        const entry = { id: `demo-${Date.now()}`, time: this.nowStr(), level, title, message };
+        this.alerts.unshift(entry);
+        if (this.alerts.length > 25) this.alerts.pop();
+        playChime(level);
+        renderDashboardPayload(this.buildSnapshot(activeRange));
+      },
+
+      handleCommand(serverKey, cmd) {
+        const ts = this.nowStr();
+        const low = cmd.toLowerCase();
+        const srvObj = this.config.servers.find(s => s.key === serverKey);
+        const lbl = srvObj ? srvObj.label : serverKey;
+        const targetBuf = this.consoles[serverKey] || (this.consoles[serverKey] = []);
+        targetBuf.push({ time: ts, server_key: serverKey, server: lbl, text: `[Dashboard] Issued command: /${cmd}`, severity: "info" });
+
+        if (low === "tps") {
+          const t1 = +(19.6 + Math.random() * 0.4).toFixed(2);
+          this.tps[serverKey] = { m1: t1, m5: 19.95, m15: 19.92, time: ts };
+          targetBuf.push({ time: ts, server_key: serverKey, server: lbl, text: `[INFO]: TPS from last 1m, 5m, 15m: *${t1}, *19.95, 19.92`, severity: "info" });
+        } else if (low === "list") {
+          targetBuf.push({ time: ts, server_key: serverKey, server: lbl, text: `[INFO]: There are ${this.liveNet.players_online} of a max of ${this.liveNet.players_max} players online: AaravMC, Krypto99, RiyaPlays, ShadowX...`, severity: "info" });
+        } else if (low === "save-all") {
+          targetBuf.push({ time: ts, server_key: serverKey, server: lbl, text: `[INFO]: Saved the game (world, world_nether, world_the_end)`, severity: "info" });
+        } else if (low === "spark tps") {
+          targetBuf.push({ time: ts, server_key: serverKey, server: lbl, text: `[INFO]: ⚡ Spark TPS: 20.0 (5s), 20.0 (1m) | MSPT: 14.2/18.6/24.1 ms | CPU: 48%`, severity: "info" });
+        } else if (low.startsWith("say ")) {
+          const msg = cmd.slice(4).trim();
+          const line = { time: ts, server_key: serverKey, server: lbl, text: `[Server] ${msg}`, severity: "info" };
+          targetBuf.push(line);
+          this.chat.push(line);
+        } else {
+          targetBuf.push({ time: ts, server_key: serverKey, server: lbl, text: `[INFO]: Executed /${cmd} (Interactive Sandbox)`, severity: "info" });
+        }
+        this.audit.unshift({ time: ts, server: lbl, actor: "Demo Admin", command: `/${cmd.replace(/^\/+/, "")}` });
+        showToast(`Sent "/${cmd}" to ${serverKey} (Sandbox)`, "success");
+        renderDashboardPayload(this.buildSnapshot(activeRange));
+      },
+
+      handlePower(serverKey, signal) {
+        const srvObj = this.config.servers.find(s => s.key === serverKey);
+        const lbl = srvObj ? srvObj.label : serverKey;
+        this.audit.unshift({ time: this.nowStr(), server: lbl, actor: "Demo Admin", command: `POWER:${signal.toUpperCase()}` });
+        if (signal === "stop") {
+          this.states[serverKey] = "offline";
+          this.pushAlert("danger", `⚡ Sandbox: STOP ${lbl}`, "Server stopped in interactive demo. Click ▶ Start to bring it back.");
+        } else if (signal === "start") {
+          this.states[serverKey] = "running";
+          this.pushAlert("success", `✅ Sandbox: ${lbl} Started`, "Server is running again in interactive demo.");
+        } else {
+          this.states[serverKey] = "starting";
+          this.pushAlert("warn", `↻ Sandbox: Restarting ${lbl}`, "Simulating graceful restart cycle...");
+          setTimeout(() => {
+            this.states[serverKey] = "running";
+            this.uptimes[serverKey] = 1;
+            this.pushAlert("success", `✅ Sandbox: ${lbl} Back Online`, "Restart completed smoothly!");
+          }, 2600);
+        }
+        showToast(`${signal.toUpperCase()} simulated on ${serverKey}`, "warn");
+      },
+
+      applyConfig(newCfg) {
+        this.config = JSON.parse(JSON.stringify(newCfg));
+        (this.config.servers || []).forEach(s => {
+          if (!this.states[s.key]) this.states[s.key] = "running";
+          if (!this.liveHist[s.key]) this.liveHist[s.key] = this.liveHist.boxpvp.slice();
+          if (s.mode === "pterodactyl" && !this.consoles[s.key]) this.consoles[s.key] = [];
+        });
+      },
+
+      buildSnapshot(rng) {
+        const nh = this.rangeHistory("network", rng);
+        const lastProxy = (this.liveHist.proxy || []).at(-1) || { cpu: 36.4, ram_mb: 2510 };
+        const lastSurv = (this.liveHist.survival || []).at(-1) || { cpu: 58.2, ram_mb: 14280 };
+        const lastBox = (this.liveHist.boxpvp || []).at(-1) || { players: 15, latency_ms: 58 };
+        const lastHub = (this.liveHist.hub || []).at(-1) || { players: 3, latency_ms: 74 };
+
+        const servers = (this.config.servers || []).map(s => {
+          const st = this.states[s.key] || "running";
+          const hist = this.rangeHistory(s.key, rng);
+          if (s.mode === "mc_ping") {
+            const p = s.key === "boxpvp" ? lastBox.players : s.key === "hub" ? lastHub.players : 6;
+            const lat = s.key === "boxpvp" ? lastBox.latency_ms : lastHub.latency_ms;
+            return {
+              key: s.key, label: s.label, mode: "mc_ping", accent: s.accent, configured: true, state: st,
+              mc_address: `${s.mc_host || "node.clashernetwork.fun"}:${s.mc_port || 25565}`,
+              players_online: st === "running" ? p : 0, players_max: 100,
+              session_peak: Math.max(p, s.key === "boxpvp" ? 27 : 6),
+              latency_ms: st === "running" ? lat : null, version: "Paper 1.21.11",
+              uptime_pct: s.key === "hub" ? 100.0 : 99.8,
+              summary: { avg_latency_ms: lat },
+              history: hist
+            };
+          }
+          const isProxy = s.key === "proxy";
+          const cur = isProxy ? lastProxy : lastSurv;
+          return {
+            key: s.key, label: s.label, mode: "pterodactyl", accent: s.accent, configured: true, state: st,
+            cpu: st === "running" ? cur.cpu : 0, cpu_limit: isProxy ? 180 : 550,
+            ram_mb: st === "running" ? cur.ram_mb : 0, ram_limit_mb: isProxy ? 4096 : 20480,
+            disk_gb: isProxy ? 0.72 : 88.4, disk_limit_gb: isProxy ? 25 : 184,
+            rx_mb: isProxy ? 41200 : 1240, tx_mb: isProxy ? 98400 : 4820,
+            uptime_sec: st === "running" ? (this.uptimes[s.key] || 18400) : 0,
+            uptime_pct: isProxy ? 99.9 : 99.7,
+            tps: this.tps[s.key] || null,
+            lag_spikes: isProxy ? 0 : 1,
+            ws_status: st === "running" ? "connected" : "reconnecting",
+            history: hist
+          };
+        });
+
+        const wsStatus = {};
+        servers.filter(s => s.mode === "pterodactyl").forEach(s => { wsStatus[s.key] = s.ws_status; });
+        const anyDown = servers.some(s => s.state === "offline");
+        return {
+          version: "2.0.0",
+          range: rng,
+          health_score: anyDown ? 80 : 100,
+          network: {
+            name: this.config.network.name,
+            mc_host: this.config.network.mc_host,
+            mc_port: this.config.network.mc_port,
+            online: this.liveNet.online,
+            players_online: this.liveNet.players_online,
+            players_max: this.liveNet.players_max,
+            latency_ms: this.liveNet.latency_ms,
+            version: this.liveNet.version,
+            icon: this.liveNet.icon,
+            live_fetched: this.liveNet.live_fetched,
+            all_time_peak: Math.max(81, this.liveNet.players_online || 0),
+            all_time_peak_at: "Historical record",
+            uptime_pct: 99.9,
+            summary: { avg_latency_ms: 68 },
+            history: nh
+          },
+          servers,
+          chat: this.chat,
+          consoles: this.consoles,
+          alerts: this.alerts,
+          diagnostics: this.diagnostics,
+          activity: this.activity,
+          audit: this.audit,
+          heatmap: this.buildHeatmap(),
+          ws_status: wsStatus,
+          highlight_keywords: this.config.alerts.highlight_keywords
+        };
+      }
+    };
+
+    function activateDemoMode() {
+      demoMode = true;
+      sseConnected = true;
+      document.getElementById("demoTag").style.display = "inline-block";
+      document.getElementById("ghBtn").style.display = "inline-flex";
+      document.getElementById("sseDot").className = "live-dot";
+      DemoEngine.init();
+      renderDashboardPayload(DemoEngine.buildSnapshot(activeRange));
+      DemoEngine.fetchLiveNetwork().then(() => renderDashboardPayload(DemoEngine.buildSnapshot(activeRange)));
+      setInterval(() => {
+        DemoEngine.tickMetrics();
+        if (activeRange === "live") renderDashboardPayload(DemoEngine.buildSnapshot("live"));
+      }, 3000);
+      setInterval(() => {
+        DemoEngine.tickStream();
+        renderTerminal();
+        renderIntelPanel();
+      }, 4200);
+      setInterval(() => DemoEngine.fetchLiveNetwork(), 60000);
+    }
+
+    async function initApp() {
+      syncToggleButtons();
+      const params = new URLSearchParams(window.location.search);
+      const isStaticHost =
+        window.location.protocol === "file:" ||
+        window.location.hostname.endsWith("github.io") ||
+        params.get("demo") === "1";
+
+      if (isStaticHost) {
+        activateDemoMode();
+        return;
+      }
+
+      // Local backend mode check (127.0.0.1:8766 or custom server)
+      const isLocal = ["127.0.0.1", "localhost"].includes(window.location.hostname);
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 1800);
+        const res = await fetch("/api/health", { cache: "no-store", signal: ctrl.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          connectSSE();
+          poll();
+          setInterval(() => poll(), 5000);
+          return;
+        }
+      } catch (e) {}
+
+      if (isLocal) {
+        // Stay in local mode & retry cleanly when running python server.py locally
+        connectSSE();
+        poll();
+        setInterval(() => poll(), 5000);
+      } else {
+        // Static hosting on any custom domain -> seamlessly boot Live Demo
+        activateDemoMode();
+      }
+    }
+
+    initApp();
   </script>
 </body>
 </html>
