@@ -322,6 +322,7 @@ class TestConfigAndPeak(unittest.TestCase):
 
 class TestHTTPAndSSEIntegration(unittest.TestCase):
     def test_endpoints_and_live_sse_stream(self):
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         with tempfile.TemporaryDirectory() as tmp:
             httpd, ctrl = create_server(
                 host="127.0.0.1",
@@ -338,17 +339,17 @@ class TestHTTPAndSSEIntegration(unittest.TestCase):
             base = f"http://127.0.0.1:{port}"
             try:
                 # 1. Health & HTML
-                with urllib.request.urlopen(f"{base}/api/health", timeout=3) as r:
+                with opener.open(f"{base}/api/health", timeout=3) as r:
                     health = json.loads(r.read().decode("utf-8"))
                     self.assertTrue(health["ok"])
                     self.assertEqual(health["version"], "2.0.0")
 
-                with urllib.request.urlopen(f"{base}/", timeout=3) as r:
+                with opener.open(f"{base}/", timeout=3) as r:
                     html = r.read().decode("utf-8")
                     self.assertIn("Web Panel Control", html)
 
                 # 2. Dashboard snapshot
-                with urllib.request.urlopen(f"{base}/api/dashboard?range=24h", timeout=3) as r:
+                with opener.open(f"{base}/api/dashboard?range=24h", timeout=3) as r:
                     snap = json.loads(r.read().decode("utf-8"))
                     self.assertEqual(snap["version"], "2.0.0")
                     self.assertIn("heatmap", snap)
@@ -360,7 +361,7 @@ class TestHTTPAndSSEIntegration(unittest.TestCase):
                 sse_ready = threading.Event()
 
                 def _read_sse():
-                    with urllib.request.urlopen(f"{base}/api/stream", timeout=4) as r:
+                    with opener.open(f"{base}/api/stream", timeout=4) as r:
                         for raw in r:
                             line = raw.decode("utf-8", errors="replace").strip()
                             if line:
@@ -385,7 +386,7 @@ class TestHTTPAndSSEIntegration(unittest.TestCase):
                     headers={"Content-Type": "application/json"},
                 )
                 with self.assertRaises(urllib.error.HTTPError) as ctx:
-                    urllib.request.urlopen(req, timeout=3)
+                    opener.open(req, timeout=3)
                 self.assertEqual(ctx.exception.code, 400)
                 ctx.exception.close()
 
@@ -413,12 +414,40 @@ class TestHTTPAndSSEIntegration(unittest.TestCase):
 
                 # 6. Clear alerts
                 req_clr = urllib.request.Request(f"{base}/api/alerts/clear", data=b"{}", method="POST")
-                with urllib.request.urlopen(req_clr, timeout=3) as r:
+                with opener.open(req_clr, timeout=3) as r:
                     clr = json.loads(r.read().decode("utf-8"))
                     self.assertTrue(clr["ok"])
             finally:
                 ctrl.stop()
                 httpd.shutdown()
+                httpd.server_close()
+
+    def test_live_history_fallback_filters_zero_pterodactyl_rows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            httpd, ctrl = create_server(
+                host="127.0.0.1",
+                port=0,
+                config_path=os.path.join(tmp, "cfg.json"),
+                example_path=os.path.join(ROOT, "panel_config.example.json"),
+                peak_path=os.path.join(tmp, "peak.json"),
+                db_path=os.path.join(tmp, "metrics.db"),
+                start_workers=False,
+            )
+            try:
+                now = int(time.time())
+                ctrl.metrics_store.insert_samples_batch(
+                    [
+                        ("survival", now - 300, 1, 0.0, 0.0, 0, None),
+                        ("survival", now - 240, 1, 42.5, 2048.0, 12, None),
+                        ("survival", now - 180, 1, 55.0, 2100.0, 15, None),
+                    ]
+                )
+                snap = ctrl.get_dashboard_snapshot(rng="live")
+                srv = next(s for s in snap["servers"] if s["key"] == "survival")
+                self.assertEqual(len(srv["history"]), 2)
+                self.assertTrue(all((pt.get("cpu") or 0) > 0 for pt in srv["history"]))
+            finally:
+                ctrl.stop()
                 httpd.server_close()
 
 
