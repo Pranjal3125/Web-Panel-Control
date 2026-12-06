@@ -406,6 +406,8 @@ class PanelController:
         for key, s in servers.items():
             if not s.get("configured"):
                 continue
+            if s.get("mode") == "pterodactyl" and s.get("cpu") is None:
+                continue
             rows.append(
                 (
                     key,
@@ -918,6 +920,12 @@ class PanelController:
         db_net_hist, net_uptime, net_summary = self.metrics_store.query_history("network", query_span)
         if range_sec > 0 and db_net_hist:
             net_hist = db_net_hist
+        elif range_sec == 0 and len(net_hist) < 2:
+            recent_net, _, _ = self.metrics_store.query_history("network", 3600)
+            if len(recent_net) >= 2:
+                net_hist = recent_net
+            elif db_net_hist:
+                net_hist = db_net_hist
         net["uptime_pct"] = net_uptime
         net["summary"] = net_summary
         net["history"] = net_hist
@@ -926,6 +934,15 @@ class PanelController:
             db_hist, up_pct, summary = self.metrics_store.query_history(srv["key"], query_span)
             if range_sec > 0 and db_hist:
                 srv["history"] = db_hist
+            elif range_sec == 0 and len(srv.get("history") or []) < 2:
+                recent_srv, _, _ = self.metrics_store.query_history(srv["key"], 3600)
+                cand = recent_srv if len(recent_srv) >= 2 else db_hist
+                if srv.get("mode") == "pterodactyl" and cand:
+                    non_zero = [p for p in cand if (p.get("cpu") or 0) > 0 or (p.get("ram_mb") or 0) > 0]
+                    if len(non_zero) >= 2:
+                        cand = non_zero
+                if cand:
+                    srv["history"] = cand
             srv["uptime_pct"] = up_pct
             srv["summary"] = summary
 
