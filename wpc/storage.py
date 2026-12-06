@@ -97,12 +97,12 @@ class MetricsStore:
             return [], 100.0, {"avg_latency_ms": None, "max_players": 0, "max_cpu": 0.0, "samples": 0}
 
         total = len(rows)
-        uptime_pct = round((sum(r[1] for r in rows) / total) * 100.0, 1)
-        lat_vals = [r[5] for r in rows if r[1] and r[5] > 0]
+        uptime_pct = round((sum(1 for r in rows if r[1]) / total) * 100.0, 1)
+        lat_vals = [r[5] for r in rows if r[1] and r[5] is not None and r[5] > 0]
         summary = {
             "avg_latency_ms": round(sum(lat_vals) / len(lat_vals)) if lat_vals else None,
-            "max_players": max(r[4] for r in rows),
-            "max_cpu": round(max(r[2] for r in rows), 1),
+            "max_players": max(int(r[4] or 0) for r in rows),
+            "max_cpu": round(max(float(r[2] or 0.0) for r in rows), 1),
             "samples": total,
         }
 
@@ -111,10 +111,10 @@ class MetricsStore:
                 {
                     "t": r[0],
                     "online": bool(r[1]),
-                    "cpu": round(float(r[2]), 1),
-                    "ram_mb": round(float(r[3]), 1),
-                    "players": int(r[4]),
-                    "latency_ms": int(r[5]),
+                    "cpu": round(float(r[2] or 0.0), 1),
+                    "ram_mb": round(float(r[3] or 0.0), 1),
+                    "players": int(r[4] or 0),
+                    "latency_ms": int(r[5] or 0),
                 }
                 for r in rows
             ]
@@ -136,10 +136,10 @@ class MetricsStore:
                 {
                     "t": chunk[-1][0],
                     "online": any(r[1] for r in chunk),
-                    "cpu": round(max(float(r[2]) for r in chunk), 1),
-                    "ram_mb": round(sum(float(r[3]) for r in chunk) / len(chunk), 1),
-                    "players": int(max(r[4] for r in chunk)),
-                    "latency_ms": int(round(sum(r[5] for r in chunk) / len(chunk))),
+                    "cpu": round(max(float(r[2] or 0.0) for r in chunk), 1),
+                    "ram_mb": round(sum(float(r[3] or 0.0) for r in chunk) / len(chunk), 1),
+                    "players": int(max(int(r[4] or 0) for r in chunk)),
+                    "latency_ms": int(round(sum(int(r[5] or 0) for r in chunk) / len(chunk))),
                 }
             )
         return pts, uptime_pct, summary
