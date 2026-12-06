@@ -38,9 +38,10 @@ A local-first, modular observability and administration suite for multi-host Min
   - **Crash & Hang Diagnostics**: Auto-detects `OutOfMemoryError`, `Watchdog` freezes, `StackOverflowError`, `Can't keep up!` lag spikes, and anti-cheat triggers.
   - **Live Player Activity & Staff Command Audit**: Tracks player joins, leaves, Velocity server switches, and admin/staff commands (persisted across restarts).
 - **Peak-Preserving SQLite Analytics & 24h Peak Hours Heatmap**:
-  - Persistent WAL-mode SQLite store with batched 30s writes and peak-preserving bucket downsampling (`Live | 15m | 1h | 6h | 24h`) so brief spikes are never hidden.
+  - Persistent WAL-mode SQLite store with batched 30s writes, automatic 1-hour SQLite history fallback on cold Live starts (filtering uninitialized zero telemetry), and peak-preserving bucket downsampling (`Live | 15m | 1h | 6h | 24h`) so brief spikes are never hidden.
   - Built-in **24-Hour Peak Hours Heatmap** highlighting your network's busiest hours.
-- **Executive Zero-Flicker UI**:
+- **Executive Zero-Flicker UI & Multi-Theme Engine**:
+  - Three built-in zero-CDN themes (**Obsidian Neon**, **Clasher Forge**, and **Arctic Pro**), collapsible navigation sidebar, resizable live terminal, and smart **Jump to Live** scroll pill.
   - In-place DOM reconciliation (never destroys cards/canvases on refresh), **drag-and-drop server card reordering**, **vertical crosshair hover guides**, **multi-series chart toggles** (`CPU+RAM / CPU / RAM`, `+ Ping ms`), **`Ctrl+K` Command Palette**, **↑/↓ terminal command history**, **Quick Macro chips**, **Regex + Severity log filtering**, **Web Audio synthesized chimes**, **Browser Desktop Notifications**, and **Test Discord Webhook** button.
 
 ---
