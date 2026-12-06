@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="obsidian">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -15,14 +15,26 @@
   <meta name="twitter:description" content="Real-time multi-host Minecraft telemetry, RFC 6455 WebSockets, SSE push, 24h heatmap & log diagnostics." />
   <meta name="twitter:image" content="https://pranjal3125.github.io/Web-Panel-Control/assets/banner.jpg" />
   <style>
-    :root {
-      --bg: #050811;
-      --surface: rgba(15, 23, 42, 0.84);
-      --surface-solid: #0f172a;
-      --surface-2: #080d1a;
+    /* ==================================================================
+       THEME SYSTEM — Obsidian Neon (default), Clasher Forge, Arctic Pro
+       Zero external CDNs — pure CSS variables + high-precision tokens
+       ================================================================== */
+    :root, html[data-theme="obsidian"] {
+      --bg: #05070e;
+      --bg-glow-1: rgba(56, 189, 248, 0.14);
+      --bg-glow-2: rgba(16, 185, 129, 0.08);
+      --bg-glow-3: rgba(168, 85, 247, 0.10);
+      --dot-grid: rgba(148, 163, 184, 0.07);
+      --sidebar-bg: rgba(8, 12, 24, 0.88);
+      --topbar-bg: rgba(8, 12, 24, 0.78);
+      --surface: rgba(11, 17, 30, 0.82);
+      --surface-solid: #0b111e;
+      --surface-2: rgba(6, 10, 20, 0.92);
       --surface-3: #131d33;
-      --border: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(148, 163, 184, 0.28);
+      --surface-hover: rgba(30, 41, 59, 0.72);
+      --border: rgba(148, 163, 184, 0.13);
+      --border-strong: rgba(148, 163, 184, 0.26);
+      --specular: rgba(255, 255, 255, 0.06);
       --text: #f8fafc;
       --muted: #94a3b8;
       --dim: #64748b;
@@ -30,279 +42,819 @@
       --gold: #f59e0b;
       --cyan: #38bdf8;
       --purple: #a855f7;
-      --red: #ef4444;
+      --red: #f43f5e;
       --blue: #2563eb;
+      --blue-2: #1d4ed8;
+      --accent-primary: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --accent-border: rgba(56, 189, 248, 0.42);
+      --accent-glow: rgba(37, 99, 235, 0.35);
+      --terminal-bg: #03060c;
+      --terminal-text: #e2e8f0;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.36);
+      --shadow-float: 0 24px 64px rgba(0, 0, 0, 0.68);
+      --chart-grid: rgba(148, 163, 184, 0.12);
+      --chart-text: #64748b;
+      --chart-crosshair: rgba(248, 250, 252, 0.38);
+      --chart-dot-stroke: #ffffff;
     }
+
+    html[data-theme="forge"] {
+      --bg: #0a0709;
+      --bg-glow-1: rgba(249, 115, 22, 0.15);
+      --bg-glow-2: rgba(245, 158, 11, 0.09);
+      --bg-glow-3: rgba(244, 63, 94, 0.10);
+      --dot-grid: rgba(251, 191, 36, 0.06);
+      --sidebar-bg: rgba(16, 10, 13, 0.90);
+      --topbar-bg: rgba(16, 10, 13, 0.80);
+      --surface: rgba(22, 14, 18, 0.84);
+      --surface-solid: #160e12;
+      --surface-2: rgba(12, 8, 11, 0.92);
+      --surface-3: #24161c;
+      --surface-hover: rgba(45, 27, 34, 0.78);
+      --border: rgba(251, 146, 60, 0.16);
+      --border-strong: rgba(251, 146, 60, 0.32);
+      --specular: rgba(254, 215, 170, 0.07);
+      --text: #fef3c7;
+      --muted: #cbd5e1;
+      --dim: #9ca3af;
+      --green: #10b981;
+      --gold: #fbbf24;
+      --cyan: #f97316;
+      --purple: #ec4899;
+      --red: #f43f5e;
+      --blue: #ea580c;
+      --blue-2: #c2410c;
+      --accent-primary: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.18);
+      --accent-border: rgba(249, 115, 22, 0.48);
+      --accent-glow: rgba(234, 88, 12, 0.38);
+      --terminal-bg: #070406;
+      --terminal-text: #f3f4f6;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.44);
+      --shadow-float: 0 24px 64px rgba(0, 0, 0, 0.74);
+      --chart-grid: rgba(251, 146, 60, 0.13);
+      --chart-text: #a1a1aa;
+      --chart-crosshair: rgba(254, 243, 199, 0.4);
+      --chart-dot-stroke: #ffffff;
+    }
+
+    html[data-theme="arctic"] {
+      --bg: #f1f5f9;
+      --bg-glow-1: rgba(37, 99, 235, 0.08);
+      --bg-glow-2: rgba(16, 185, 129, 0.06);
+      --bg-glow-3: rgba(139, 92, 246, 0.06);
+      --dot-grid: rgba(15, 23, 42, 0.06);
+      --sidebar-bg: rgba(255, 255, 255, 0.92);
+      --topbar-bg: rgba(255, 255, 255, 0.85);
+      --surface: rgba(255, 255, 255, 0.94);
+      --surface-solid: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-3: #e2e8f0;
+      --surface-hover: #e2e8f0;
+      --border: rgba(15, 23, 42, 0.10);
+      --border-strong: rgba(15, 23, 42, 0.20);
+      --specular: rgba(255, 255, 255, 0.85);
+      --text: #0f172a;
+      --muted: #475569;
+      --dim: #64748b;
+      --green: #059669;
+      --gold: #d97706;
+      --cyan: #0284c7;
+      --purple: #7c3aed;
+      --red: #e11d48;
+      --blue: #2563eb;
+      --blue-2: #1d4ed8;
+      --accent-primary: #2563eb;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --accent-border: rgba(2, 132, 199, 0.38);
+      --accent-glow: rgba(37, 99, 235, 0.35);
+      --terminal-bg: #0b1120;
+      --terminal-text: #e2e8f0;
+      --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --shadow-float: 0 24px 60px rgba(15, 23, 42, 0.22);
+      --chart-grid: rgba(15, 23, 42, 0.09);
+      --chart-text: #64748b;
+      --chart-crosshair: rgba(15, 23, 42, 0.35);
+      --chart-dot-stroke: #0f172a;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(ellipse 85% 42% at 50% -12%, rgba(56, 189, 248, 0.15), transparent 72%),
-        radial-gradient(ellipse 55% 32% at 90% 15%, rgba(168, 85, 247, 0.10), transparent 65%),
-        radial-gradient(ellipse 50% 35% at 10% 85%, rgba(16, 185, 129, 0.06), transparent 65%),
-        var(--bg);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 22% -10%, var(--bg-glow-1), transparent 70%),
+        radial-gradient(ellipse 55% 40% at 88% 12%, var(--bg-glow-3), transparent 65%),
+        radial-gradient(ellipse 50% 35% at 50% 95%, var(--bg-glow-2), transparent 65%),
+        radial-gradient(var(--dot-grid) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+      background-attachment: fixed;
       color: var(--text);
-      min-height: 100vh;
-      padding: 16px;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
+
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.38); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.24); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.42); }
 
-    .container { max-width: 1460px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    svg.ico { width: 15px; height: 15px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    svg.ico-sm { width: 13px; height: 13px; }
+    svg.ico-lg { width: 18px; height: 18px; }
 
-    /* Top Control Header */
-    .topbar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-      background: var(--surface); backdrop-filter: blur(14px);
-      border: 1px solid var(--border); border-radius: 16px; padding: 13px 18px;
-      box-shadow: 0 14px 36px rgba(0,0,0,0.42);
+    /* ==================================================================
+       APP SHELL — Collapsible Left Rail + Sticky Topbar + Workspace
+       ================================================================== */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 244px minmax(0, 1fr);
+      min-height: 100vh;
+      transition: grid-template-columns 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand img {
-      width: 46px; height: 46px; border-radius: 12px; border: 1px solid var(--border-strong);
-      background: var(--surface-2); object-fit: cover;
+    body.sidebar-collapsed .app-shell {
+      grid-template-columns: 72px minmax(0, 1fr);
     }
-    .brand-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .brand h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.25px; }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: var(--sidebar-bg);
+      backdrop-filter: blur(18px);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 14px 12px;
+      gap: 14px;
+      z-index: 40;
+      overflow: hidden;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 4px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+    .brand-meta { min-width: 0; flex: 1; }
+    .brand-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.25px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-badges { display: flex; align-items: center; gap: 5px; margin-top: 3px; flex-wrap: wrap; }
     .ver-tag {
-      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
-      background: rgba(56,189,248,0.14); color: var(--cyan); border: 1px solid rgba(56,189,248,0.3);
+      font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--cyan); border: 1px solid var(--accent-border);
       font-family: ui-monospace, monospace;
     }
     .demo-tag {
-      font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
-      background: linear-gradient(135deg, rgba(168,85,247,0.22), rgba(56,189,248,0.22));
-      color: #e9d5ff; border: 1px solid rgba(168,85,247,0.45);
+      font-size: 9.5px; font-weight: 800; padding: 1px 7px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(56, 189, 248, 0.25));
+      color: var(--text); border: 1px solid rgba(168, 85, 247, 0.45);
       font-family: ui-monospace, monospace; display: none;
     }
-    .brand .sub {
-      font-size: 11.5px; color: var(--muted); font-family: ui-monospace, monospace;
-      display: flex; align-items: center; gap: 7px; margin-top: 3px; flex-wrap: wrap;
-    }
-    .live-dot {
-      width: 7px; height: 7px; border-radius: 50%; background: var(--green);
-      box-shadow: 0 0 8px var(--green); display: inline-block; animation: pulse 2s infinite;
-    }
-    .live-dot.warn { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
-    .live-dot.offline { background: var(--red); box-shadow: 0 0 8px var(--red); animation: none; }
-    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.88); } }
 
-    .kpis { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .kpi {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px;
-      padding: 7px 12px; min-width: 104px; transition: border-color 0.2s ease;
+    .nav-section-lbl {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.75px;
+      color: var(--dim); padding: 0 8px; margin-bottom: 4px;
     }
-    .kpi:hover { border-color: var(--border-strong); }
-    .kpi .k-lbl { font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.65px; font-weight: 700; }
-    .kpi .k-val { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 1px; }
-    .kpi .k-sub { font-size: 9.5px; color: var(--dim); margin-top: 1px; }
-
-    .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .btn {
-      background: rgba(30, 41, 59, 0.86); color: var(--text); border: 1px solid var(--border-strong);
-      border-radius: 9px; padding: 7px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s ease;
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-item {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s ease;
+      text-align: left;
       white-space: nowrap;
     }
-    .btn:hover:not(:disabled) { background: #334155; transform: translateY(-1px); }
+    .nav-item:hover { background: var(--surface-hover); color: var(--text); }
+    .nav-item.active {
+      background: linear-gradient(135deg, var(--accent-soft), transparent);
+      border-color: var(--accent-border);
+      color: var(--text);
+      box-shadow: inset 0 1px 0 var(--specular);
+    }
+    .nav-item.active svg.ico { color: var(--cyan); }
+    .nav-label { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+    .nav-badge {
+      font-size: 10px; font-weight: 700; font-family: ui-monospace, monospace;
+      padding: 1px 7px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    }
+
+    .sidebar-spacer { flex: 1; }
+
+    .sidebar-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+    .stream-status-row { display: flex; align-items: center; gap: 7px; font-weight: 700; }
+    .stream-sub-row { font-size: 10.5px; color: var(--dim); font-family: ui-monospace, monospace; display: flex; justify-content: space-between; }
+    .arm-status-pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 5px 8px; border-radius: 8px; font-size: 10.5px; font-weight: 700;
+      font-family: ui-monospace, monospace; cursor: pointer; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); transition: all 0.15s ease;
+    }
+    .arm-status-pill.armed {
+      background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.45); color: var(--gold);
+    }
+
+    .sidebar-actions { display: flex; flex-direction: column; gap: 6px; }
+    .collapse-btn {
+      width: 100%; justify-content: space-between;
+    }
+
+    body.sidebar-collapsed .brand-meta,
+    body.sidebar-collapsed .nav-section-lbl,
+    body.sidebar-collapsed .nav-label,
+    body.sidebar-collapsed .nav-badge,
+    body.sidebar-collapsed .sidebar-card,
+    body.sidebar-collapsed .btn-lbl {
+      display: none !important;
+    }
+    body.sidebar-collapsed .brand-box { justify-content: center; padding: 4px 0 10px; }
+    body.sidebar-collapsed .nav-item { justify-content: center; padding: 10px; }
+    body.sidebar-collapsed .sidebar-actions .btn { justify-content: center; padding: 9px; }
+
+    /* ==================================================================
+       MAIN COLUMN + STICKY TOPBAR
+       ================================================================== */
+    .main-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0; }
+    .view-heading { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; }
+    .ip-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--surface-2); border: 1px solid var(--border-strong);
+      border-radius: 999px; padding: 4px 11px; font-size: 11.5px;
+      font-family: ui-monospace, monospace; color: var(--text); cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .ip-pill:hover { border-color: var(--cyan); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .motd-chip {
+      font-size: 11px; color: var(--muted); max-width: 300px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      border-left: 1px solid var(--border); padding-left: 10px;
+    }
+    .sync-meta { font-size: 11px; color: var(--dim); font-family: ui-monospace, monospace; }
+
+    .topbar-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+    /* Live Dot */
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+      box-shadow: 0 0 9px var(--green); display: inline-block; flex-shrink: 0;
+      animation: pulse 2s infinite;
+    }
+    .live-dot.warn { background: var(--gold); box-shadow: 0 0 9px var(--gold); }
+    .live-dot.offline { background: var(--red); box-shadow: 0 0 9px var(--red); animation: none; }
+    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.42; transform: scale(0.86); } }
+
+    /* Buttons, Tabs, Chips */
+    .btn {
+      background: var(--surface-hover); color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 9px; padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease;
+      white-space: nowrap; text-decoration: none;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--cyan); transform: translateY(-1px); }
     .btn:active:not(:disabled) { transform: translateY(0); }
     .btn:disabled { opacity: 0.42; cursor: not-allowed; }
-    .btn.primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); border-color: #3b82f6; }
-    .btn.primary:hover:not(:disabled) { background: linear-gradient(135deg, #3b82f6, #2563eb); }
-    .btn.active-toggle { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.5); color: #6ee7b7; }
-    .btn.danger { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
-    .btn.danger:hover:not(:disabled) { background: rgba(239,68,68,0.3); }
-    .btn.warn-btn { background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.45); color: #fcd34d; }
-    .btn.sm { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
+    .btn.primary { background: linear-gradient(135deg, var(--blue), var(--blue-2)); border-color: var(--accent-border); color: #ffffff; }
+    .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn.active-toggle { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.5); color: var(--green); }
+    .btn.danger { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.45); color: #fda4af; }
+    .btn.danger:hover:not(:disabled) { background: rgba(244, 63, 94, 0.28); }
+    .btn.warn-btn { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+    html[data-theme="arctic"] .btn.danger { color: #be123c; }
+    html[data-theme="arctic"] .btn.warn-btn { color: #b45309; }
+    .btn.sm { padding: 4px 9px; font-size: 11px; border-radius: 7px; }
+    .btn.icon-only { padding: 6px 8px; }
+
     .kbd {
-      font-size: 10px; font-family: ui-monospace, monospace; background: rgba(15,23,42,0.85);
+      font-size: 10px; font-family: ui-monospace, monospace; background: var(--surface-2);
       border: 1px solid var(--border-strong); border-radius: 5px; padding: 1px 5px; color: var(--muted);
     }
 
-    /* Overview Analytics Row */
-    .overview-row { display: grid; grid-template-columns: 1.45fr 1fr; gap: 14px; }
-    @media (max-width: 1020px) { .overview-row { grid-template-columns: 1fr; } }
-
-    .panel-box {
-      background: var(--surface); backdrop-filter: blur(12px);
-      border: 1px solid var(--border); border-radius: 16px;
-      padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.28);
-    }
-    .range-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .tabs {
       display: inline-flex; gap: 3px; background: var(--surface-2); padding: 3px;
-      border-radius: 9px; border: 1px solid var(--border); flex-wrap: wrap;
+      border-radius: 10px; border: 1px solid var(--border); flex-wrap: wrap;
     }
     .tab {
-      background: transparent; color: var(--muted); border: none; border-radius: 6px;
+      background: transparent; color: var(--muted); border: none; border-radius: 7px;
       padding: 4px 9px; font-size: 11.5px; font-weight: 600; cursor: pointer;
       display: inline-flex; align-items: center; gap: 5px; transition: all 0.14s ease;
     }
     .tab:hover { color: var(--text); }
-    .tab.active { background: #1d4ed8; color: white; box-shadow: 0 2px 8px rgba(37,99,235,0.4); }
+    .tab.active {
+      background: linear-gradient(135deg, var(--blue), var(--blue-2));
+      color: #ffffff;
+      box-shadow: 0 2px 10px var(--accent-glow);
+    }
     .badge-cnt {
-      font-size: 10px; background: rgba(239,68,68,0.24); color: #fca5a5;
+      font-size: 10px; background: rgba(244, 63, 94, 0.24); color: #fda4af;
       border-radius: 999px; padding: 0 5px; font-weight: 700; min-width: 16px; text-align: center;
     }
+    html[data-theme="arctic"] .badge-cnt { color: #be123c; }
 
-    .dist-legend { display: flex; flex-wrap: wrap; gap: 11px; font-size: 12px; font-weight: 600; }
-    .dist-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .chip {
+      font-size: 10.5px; font-weight: 600; padding: 3px 8px; border-radius: 7px;
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+      cursor: pointer; transition: all 0.14s ease; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .chip:hover:not(:disabled) { color: var(--text); border-color: var(--border-strong); }
+    .chip.active { background: var(--accent-soft); color: var(--cyan); border-color: var(--accent-border); }
+    .chip:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ==================================================================
+       WORKSPACE & SINGLE-DOM MULTI-VIEW VISIBILITY RULES
+       ================================================================== */
+    .workspace {
+      padding: 16px 20px 26px;
+      max-width: 1560px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    /* Default view: overview */
+    #fleetBanner { display: none; }
+    #slaSection { display: none; }
+    .overview-grid { display: grid; grid-template-columns: 1.42fr 1fr; gap: 15px; align-items: stretch; }
+    @media (max-width: 1080px) { .overview-grid { grid-template-columns: 1fr; } }
+
+    /* View: nodes */
+    body[data-view="nodes"] #heroStrip,
+    body[data-view="nodes"] .overview-grid,
+    body[data-view="nodes"] #terminalSection { display: none !important; }
+    body[data-view="nodes"] #fleetBanner { display: flex; }
+    body[data-view="nodes"] canvas.srv-chart { height: 140px; }
+
+    /* View: terminal */
+    body[data-view="terminal"] #heroStrip,
+    body[data-view="terminal"] #overviewSection,
+    body[data-view="terminal"] #fleetSection { display: none !important; }
+    body[data-view="terminal"] .workspace {
+      display: grid;
+      grid-template-columns: 1.95fr 1fr;
+      grid-template-areas: "term intel";
+      align-items: stretch;
+      min-height: calc(100vh - 82px);
+    }
+    body[data-view="terminal"] .overview-grid { display: contents; }
+    body[data-view="terminal"] #intelSection { grid-area: intel; display: flex; }
+    body[data-view="terminal"] #intelSection .intel-feed { height: calc(100vh - 200px); max-height: none; }
+    body[data-view="terminal"] #intelSection canvas.heat-chart { height: 240px; }
+    body[data-view="terminal"] #terminalSection { grid-area: term; display: flex; }
+    body[data-view="terminal"] .chat-feed { height: calc(100vh - 300px); min-height: 360px; }
+    @media (max-width: 1120px) {
+      body[data-view="terminal"] .workspace { grid-template-columns: 1fr; grid-template-areas: "term" "intel"; }
+      body[data-view="terminal"] #intelSection .intel-feed { height: 220px; }
+      body[data-view="terminal"] .chat-feed { height: 420px; }
+    }
+
+    /* View: analytics */
+    body[data-view="analytics"] #fleetSection,
+    body[data-view="analytics"] #terminalSection { display: none !important; }
+    body[data-view="analytics"] #slaSection { display: flex; }
+    body[data-view="analytics"] canvas.net-chart { height: 175px; }
+    body[data-view="analytics"] canvas.heat-chart { height: 200px; }
+
+    /* ==================================================================
+       HERO TELEMETRY STRIP + RADIAL SVG GAUGE
+       ================================================================== */
+    .hero-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 1240px) { .hero-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 680px) { .hero-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .hero-card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 13px 15px;
+      box-shadow: var(--shadow-card), inset 0 1px 0 var(--specular);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+    .hero-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .hero-card::after {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--hc-accent, var(--cyan)), transparent 80%);
+      opacity: 0.75;
+    }
+
+    .hc-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .hc-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); }
+    .hc-ico { color: var(--dim); display: inline-flex; }
+    .hc-val-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .hc-val { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .hc-sub { font-size: 11px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hc-bar { height: 5px; border-radius: 999px; background: rgba(148, 163, 184, 0.12); overflow: hidden; }
+    .hc-fill { height: 100%; border-radius: 999px; transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .record-badge {
+      font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18); color: var(--gold); border: 1px solid rgba(245, 158, 11, 0.45);
+      display: none; animation: pulse 1.8s infinite;
+    }
+    .record-badge.show { display: inline-flex; }
+
+    /* 4-bar signal meter */
+    .sig-bars { display: inline-flex; align-items: flex-end; gap: 2.5px; height: 18px; }
+    .sig-bar { width: 4px; border-radius: 2px; background: rgba(148, 163, 184, 0.18); transition: background 0.25s ease; }
+    .sig-bar:nth-child(1) { height: 6px; }
+    .sig-bar:nth-child(2) { height: 10px; }
+    .sig-bar:nth-child(3) { height: 14px; }
+    .sig-bar:nth-child(4) { height: 18px; }
+
+    /* Health Radial Ring */
+    .health-card-body { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .health-ring-wrap { position: relative; width: 56px; height: 56px; flex-shrink: 0; }
+    .health-ring { width: 56px; height: 56px; transform: rotate(-90deg); }
+    .health-ring-bg { fill: none; stroke: rgba(148, 163, 184, 0.14); stroke-width: 5.5; }
+    .health-ring-fg {
+      fill: none; stroke: var(--green); stroke-width: 5.5; stroke-linecap: round;
+      stroke-dasharray: 138.23; stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+    }
+    .health-ring-num {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums;
+    }
+
+    /* ==================================================================
+       OVERVIEW ANALYTICS + INTELLIGENCE HUB
+       ================================================================== */
+    .panel-box {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: var(--shadow-card), inset 0 1px 0 var(--specular);
+      min-width: 0;
+    }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .panel-title { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+
+    .dist-legend { display: flex; flex-wrap: wrap; gap: 7px; font-size: 11.5px; font-weight: 600; }
+    .dist-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px;
+      border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border);
+    }
     .swatch { width: 8px; height: 8px; border-radius: 3px; display: inline-block; }
-    .dist-track { height: 9px; border-radius: 999px; background: var(--surface-2); overflow: hidden; display: flex; border: 1px solid var(--border); }
+    .dist-track { height: 9px; border-radius: 999px; background: var(--surface-2); overflow: hidden; display: flex; border: 1px solid var(--border); gap: 1px; }
     .dist-seg { height: 100%; transition: width 0.5s ease; }
 
-    /* Intelligence Lists (Alerts / Diagnostics / Activity / Heatmap) */
-    .intel-feed { display: flex; flex-direction: column; gap: 6px; height: 138px; overflow-y: auto; font-size: 12px; padding-right: 2px; }
+    .intel-feed { display: flex; flex-direction: column; gap: 6px; height: 154px; overflow-y: auto; font-size: 12px; padding-right: 3px; }
     .intel-item {
       display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
-      padding: 6px 9px; border-radius: 8px; background: var(--surface-2); border-left: 3px solid var(--cyan);
+      padding: 7px 10px; border-radius: 9px; background: var(--surface-2);
+      border: 1px solid var(--border); border-left: 3px solid var(--cyan);
     }
-    .intel-item.danger { border-left-color: var(--red); background: rgba(239,68,68,0.06); }
-    .intel-item.warn { border-left-color: var(--gold); background: rgba(245,158,11,0.06); }
-    .intel-item.success { border-left-color: var(--green); background: rgba(16,185,129,0.06); }
+    .intel-item.danger { border-left-color: var(--red); background: rgba(244, 63, 94, 0.07); }
+    .intel-item.warn { border-left-color: var(--gold); background: rgba(245, 158, 11, 0.07); }
+    .intel-item.success { border-left-color: var(--green); background: rgba(16, 185, 129, 0.07); }
     .intel-item.purple { border-left-color: var(--purple); }
     .intel-time { color: var(--dim); font-family: ui-monospace, monospace; font-size: 10.5px; white-space: nowrap; }
-    .empty-hint { color: var(--muted); font-size: 12px; padding: 14px 4px; text-align: center; }
+    .empty-hint { color: var(--muted); font-size: 12px; padding: 24px 8px; text-align: center; line-height: 1.5; }
 
-    /* Heatmap Canvas */
-    canvas.heat-chart { width: 100%; height: 132px; display: block; cursor: crosshair; }
+    canvas.heat-chart { width: 100%; height: 150px; display: block; cursor: crosshair; }
 
-    /* Reorderable 2-Column Server Grid */
+    /* ==================================================================
+       FLEET TOOLBAR, BANNER & ZERO-FLICKER SERVER CARDS
+       ================================================================== */
+    .fleet-banner {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 16px; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      box-shadow: var(--shadow-card);
+    }
+    .fleet-toolbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .fleet-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .fleet-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
     .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
 
     .card {
-      background: var(--surface); backdrop-filter: blur(10px);
+      background: var(--surface); backdrop-filter: blur(12px);
       border: 1px solid var(--border); border-radius: 16px;
       padding: 15px 16px; display: flex; flex-direction: column; gap: 11px;
-      position: relative; overflow: hidden; box-shadow: 0 10px 28px rgba(0,0,0,0.3);
+      position: relative; overflow: hidden;
+      box-shadow: var(--shadow-card), inset 0 1px 0 var(--specular);
       transition: border-color 0.2s ease, transform 0.15s ease, opacity 0.15s ease;
     }
     .card:hover { border-color: var(--border-strong); }
     .card.dragging { opacity: 0.45; transform: scale(0.99); }
-    .card.drag-over { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(56,189,248,0.3); }
+    .card.drag-over { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35); }
+    .card.filtered-out { display: none !important; }
     .card::before {
       content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-      background: linear-gradient(90deg, var(--accent, var(--cyan)), transparent 85%);
+      background: linear-gradient(90deg, var(--accent, var(--cyan)), transparent 82%);
     }
+
     .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .card-head-left { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
     .drag-handle {
-      color: var(--dim); cursor: grab; user-select: none; font-size: 14px; padding: 2px 3px;
-      border-radius: 5px; line-height: 1; margin-top: 1px;
+      color: var(--dim); cursor: grab; user-select: none; font-size: 14px; padding: 2px 4px;
+      border-radius: 6px; line-height: 1; margin-top: 2px;
     }
-    .drag-handle:hover { color: var(--text); background: rgba(148,163,184,0.12); }
-    .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    .card-sub { font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; margin-top: 2px; }
-    .card-head-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .drag-handle:hover { color: var(--text); background: var(--surface-hover); }
+    .card-title { font-size: 15px; font-weight: 750; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .card-sub { font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 390px; }
+    .card-head-right { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .mode-badge {
+      font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 5px;
+      letter-spacing: 0.55px; font-family: ui-monospace, monospace;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    }
 
     .pill {
       font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
       text-transform: uppercase; letter-spacing: 0.55px; display: inline-flex; align-items: center; gap: 5px;
       white-space: nowrap;
     }
-    .pill.running { background: rgba(16,185,129,0.14); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
-    .pill.offline, .pill.error { background: rgba(239,68,68,0.14); color: var(--red); border: 1px solid rgba(239,68,68,0.35); }
-    .pill.unconfigured, .pill.starting, .pill.reconnecting { background: rgba(245,158,11,0.14); color: var(--gold); border: 1px solid rgba(245,158,11,0.35); }
-    .pill.tps-good { background: rgba(16,185,129,0.14); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
-    .pill.tps-warn { background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
-    .pill.tps-bad { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+    .pill.running { background: rgba(16, 185, 129, 0.14); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .pill.offline, .pill.error { background: rgba(244, 63, 94, 0.14); color: var(--red); border: 1px solid rgba(244, 63, 94, 0.35); }
+    .pill.unconfigured, .pill.starting, .pill.reconnecting { background: rgba(245, 158, 11, 0.14); color: var(--gold); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .pill.tps-good { background: rgba(16, 185, 129, 0.14); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.32); }
+    .pill.tps-warn { background: rgba(245, 158, 11, 0.16); color: var(--gold); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .pill.tps-bad { background: rgba(244, 63, 94, 0.16); color: var(--red); border: 1px solid rgba(244, 63, 94, 0.35); }
 
     .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     @media (max-width: 600px) { .stat-row { grid-template-columns: repeat(2, 1fr); } }
     .stat-box {
       background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 8px 10px; display: flex; flex-direction: column; gap: 2px;
+      padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0;
     }
     .stat-box .s-lbl { font-size: 9.5px; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.45px; }
     .stat-box .s-val { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .stat-box .s-sub { font-size: 10px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .mini-bar { height: 4px; border-radius: 999px; background: rgba(255,255,255,0.06); overflow: hidden; margin-top: 3px; }
+    .mini-bar { height: 4px; border-radius: 999px; background: rgba(148, 163, 184, 0.14); overflow: hidden; margin-top: 3px; }
     .mini-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
     .warn { color: var(--gold) !important; }
     .danger { color: var(--red) !important; }
     .good { color: var(--green) !important; }
 
-    .chart-wrap { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 8px 10px; position: relative; }
-    .chart-legend { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); margin-bottom: 4px; flex-wrap: wrap; }
+    .card-foot-strip {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 10.5px; color: var(--dim); font-family: ui-monospace, monospace;
+      padding-top: 2px;
+    }
+
+    .chart-wrap { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; position: relative; }
+    .chart-legend { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); margin-bottom: 5px; flex-wrap: wrap; }
     .chart-opts { display: inline-flex; gap: 4px; align-items: center; }
-    .chip {
-      font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 6px;
-      background: rgba(30,41,59,0.7); color: var(--muted); border: 1px solid var(--border);
-      cursor: pointer; transition: all 0.14s ease;
-    }
-    .chip:hover { color: var(--text); border-color: var(--border-strong); }
-    .chip.active { background: rgba(56,189,248,0.18); color: var(--cyan); border-color: rgba(56,189,248,0.45); }
-    canvas.srv-chart { width: 100%; height: 106px; display: block; cursor: crosshair; }
-    canvas.net-chart { width: 100%; height: 84px; display: block; cursor: crosshair; }
+    canvas.srv-chart { width: 100%; height: 108px; display: block; cursor: crosshair; }
+    canvas.net-chart { width: 100%; height: 96px; display: block; cursor: crosshair; }
 
-    /* Floating hover tooltip */
-    #graphTooltip {
-      position: fixed; pointer-events: none; z-index: 200; display: none;
-      background: rgba(8, 13, 26, 0.96); border: 1px solid var(--border-strong);
-      border-radius: 9px; padding: 7px 11px; font-size: 11.5px; font-family: ui-monospace, monospace;
-      color: var(--text); box-shadow: 0 12px 30px rgba(0,0,0,0.6); min-width: 140px;
+    /* ==================================================================
+       SLA ANALYTICS TABLE (#slaSection)
+       ================================================================== */
+    .sla-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-2); }
+    table.sla-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+    table.sla-table th {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.65px; color: var(--dim);
+      padding: 10px 12px; border-bottom: 1px solid var(--border); font-weight: 700;
     }
+    table.sla-table td {
+      padding: 10px 12px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums;
+    }
+    table.sla-table tr:last-child td { border-bottom: none; }
+    table.sla-table tr:hover td { background: var(--surface-hover); }
 
-    /* Live Terminal & Admin Command Deck */
+    /* ==================================================================
+       CINEMA REAL-TIME TERMINAL & SAFETY-LOCKED ADMIN DECK
+       ================================================================== */
     .chat-card {
-      background: var(--surface); backdrop-filter: blur(12px);
-      border: 1px solid var(--border); border-radius: 16px; padding: 15px 16px;
-      display: flex; flex-direction: column; gap: 10px; box-shadow: 0 12px 32px rgba(0,0,0,0.32);
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 16px; padding: 15px 17px;
+      display: flex; flex-direction: column; gap: 11px;
+      box-shadow: var(--shadow-card), inset 0 1px 0 var(--specular);
     }
     .chat-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .chat-controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .chat-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
     input[type="text"], input[type="password"], input[type="number"], select {
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
       border-radius: 8px; padding: 6px 10px; font-size: 12px; outline: none;
     }
-    input:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(56,189,248,0.15); }
-    .chat-feed {
-      background: #04070e; border: 1px solid var(--border); border-radius: 11px;
-      height: 310px; overflow-y: auto; padding: 10px 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12.2px; line-height: 1.62;
+    input:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px var(--accent-soft); }
+
+    .ws-notice {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      color: #fcd34d;
     }
-    .chat-line { padding: 2px 7px; border-radius: 5px; word-break: break-word; border-left: 3px solid transparent; }
-    .chat-line.flagged { background: rgba(245, 158, 11, 0.14); border-left-color: var(--gold); }
-    .chat-line.sev-critical { background: rgba(239, 68, 68, 0.18); border-left-color: var(--red); color: #fecaca; }
-    .chat-line.sev-error { background: rgba(239, 68, 68, 0.10); border-left-color: #f87171; }
+    .ws-notice-tcp {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text);
+    }
+    .ws-notice-warn {
+      font-size: 10.5px;
+      color: var(--gold);
+      opacity: 0.9;
+    }
+
+    .terminal-wrap { position: relative; }
+    .chat-feed {
+      background: var(--terminal-bg);
+      color: var(--terminal-text);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      height: 330px;
+      overflow-y: auto;
+      padding: 11px 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.2px;
+      line-height: 1.62;
+    }
+    .chat-feed.size-sm { font-size: 11px; line-height: 1.48; }
+    .chat-feed.size-lg { font-size: 13.5px; line-height: 1.72; }
+
+    .chat-line { padding: 2px 8px; border-radius: 5px; word-break: break-word; border-left: 3px solid transparent; }
+    .chat-line:hover { background: rgba(255, 255, 255, 0.03); }
+    .chat-line.flagged { background: rgba(245, 158, 11, 0.13); border-left-color: var(--gold); }
+    .chat-line.sev-critical { background: rgba(244, 63, 94, 0.18); border-left-color: var(--red); color: #fecdd3; }
+    .chat-line.sev-error { background: rgba(244, 63, 94, 0.10); border-left-color: #fb7185; }
     .chat-line.sev-anticheat { background: rgba(245, 158, 11, 0.14); border-left-color: var(--gold); }
     .chat-line.sev-warn { background: rgba(234, 179, 8, 0.08); border-left-color: #eab308; }
-    .chat-time { color: var(--dim); margin-right: 8px; user-select: none; }
-    .chat-srv { color: var(--green); margin-right: 8px; font-weight: 700; user-select: none; }
-    .chat-srv.proxy { color: var(--cyan); }
+    .chat-time { color: #64748b; margin-right: 8px; user-select: none; }
+    .chat-srv { color: #34d399; margin-right: 8px; font-weight: 700; user-select: none; }
+    .chat-srv.proxy { color: #38bdf8; }
+
+    .hl-info { color: #38bdf8; font-weight: 600; }
+    .hl-warn { color: #fbbf24; font-weight: 700; }
+    .hl-err { color: #fb7185; font-weight: 700; }
+    .hl-ac { background: rgba(245, 158, 11, 0.24); color: #fde68a; padding: 0 4px; border-radius: 4px; font-weight: 700; }
+    .hl-player { color: #a7f3d0; font-weight: 600; }
+    .hl-rank { color: #c084fc; font-weight: 700; }
+
+    .jump-live-btn {
+      position: absolute; right: 16px; bottom: 14px; z-index: 5;
+      display: none; align-items: center; gap: 5px;
+      padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(37, 99, 235, 0.92); color: #ffffff;
+      border: 1px solid rgba(96, 165, 250, 0.7); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+    }
+    .jump-live-btn.show { display: inline-flex; }
 
     .cmd-deck {
-      display: flex; flex-direction: column; gap: 8px;
-      padding: 10px 12px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 9px;
+      padding: 11px 13px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border);
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .cmd-deck.armed { border-color: rgba(245, 158, 11, 0.55); box-shadow: 0 0 0 1px rgba(245,158,11,0.2); }
+    .cmd-deck.armed { border-color: rgba(245, 158, 11, 0.6); box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.22); }
     .cmd-bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
     .cmd-bar input[type="text"] { flex: 1; min-width: 220px; font-family: ui-monospace, monospace; }
     .macro-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11px; color: var(--muted); }
 
-    /* Modals & Command Palette */
+    /* Tactile Pill Switch for Admin Lock */
+    .arm-switch {
+      display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none;
+      padding: 4px 10px 4px 5px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      font-size: 11px; font-weight: 700; font-family: ui-monospace, monospace;
+    }
+    .arm-switch input { display: none; }
+    .arm-track {
+      width: 30px; height: 17px; border-radius: 999px; background: rgba(148, 163, 184, 0.28);
+      position: relative; transition: background 0.2s ease;
+    }
+    .arm-track::after {
+      content: ""; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px;
+      border-radius: 50%; background: #ffffff; transition: transform 0.2s ease;
+    }
+    .arm-switch input:checked + .arm-track { background: var(--gold); }
+    .arm-switch input:checked + .arm-track::after { transform: translateX(13px); }
+
+    /* ==================================================================
+       FLOATING TOOLTIP, TOASTS, SETTINGS STUDIO & COMMAND PALETTE
+       ================================================================== */
+    #graphTooltip {
+      position: fixed; pointer-events: none; z-index: 260; display: none;
+      background: rgba(6, 10, 20, 0.96); border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 10px; padding: 8px 12px; font-size: 11.5px; font-family: ui-monospace, monospace;
+      color: #f8fafc; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65); min-width: 150px;
+    }
+
+    #toastContainer {
+      position: fixed; right: 18px; bottom: 18px; z-index: 250;
+      display: flex; flex-direction: column; gap: 8px; max-width: 370px;
+    }
+    .toast {
+      background: var(--surface-solid); color: var(--text); border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--cyan); border-radius: 11px; padding: 10px 14px;
+      font-size: 12.5px; box-shadow: var(--shadow-float);
+      animation: slideIn 0.2s ease;
+    }
+    .toast.success { border-left-color: var(--green); }
+    .toast.warn { border-left-color: var(--gold); }
+    .toast.danger { border-left-color: var(--red); }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 15, 0.78); backdrop-filter: blur(5px);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+      position: fixed; inset: 0; background: rgba(2, 6, 15, 0.78); backdrop-filter: blur(7px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 120;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: 100%; max-width: 780px; max-height: 90vh; overflow-y: auto;
+      width: 100%; max-width: 820px; max-height: 90vh; overflow-y: auto;
       background: var(--surface-solid); border: 1px solid var(--border-strong);
-      border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+      border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 14px;
+      box-shadow: var(--shadow-float);
     }
     .modal.compact { max-width: 460px; }
+
+    .settings-pane { display: none; flex-direction: column; gap: 11px; }
+    .settings-pane.active { display: flex; }
+
     .srv-cfg {
       background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px;
+      padding: 13px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
     }
     @media (max-width: 600px) { .srv-cfg { grid-template-columns: 1fr; } }
     .srv-cfg-head {
@@ -311,208 +863,416 @@
     .srv-cfg h3 { font-size: 13px; color: var(--cyan); }
     .field { display: flex; flex-direction: column; gap: 4px; }
     .field.full { grid-column: 1 / -1; }
-    .field label { font-size: 11px; color: var(--muted); }
+    .field label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .input-with-btn { display: flex; gap: 6px; align-items: center; }
+    .input-with-btn input { flex: 1; min-width: 0; }
+    .swatch-row { display: inline-flex; gap: 5px; align-items: center; }
+    .color-dot {
+      width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25);
+      cursor: pointer; transition: transform 0.12s ease;
+    }
+    .color-dot:hover { transform: scale(1.15); }
 
     /* Command Palette */
-    .palette { max-width: 540px; padding: 14px; gap: 8px; }
-    .palette input { width: 100%; padding: 10px 12px; font-size: 13.5px; }
-    .palette-list { display: flex; flex-direction: column; gap: 4px; max-height: 300px; overflow-y: auto; }
+    .palette { max-width: 580px; padding: 14px; gap: 10px; }
+    .palette input { width: 100%; padding: 11px 13px; font-size: 13.5px; }
+    .palette-list { display: flex; flex-direction: column; gap: 4px; max-height: 340px; overflow-y: auto; }
+    .palette-group {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px;
+      color: var(--dim); padding: 6px 8px 2px;
+    }
     .palette-item {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 11px; border-radius: 8px; cursor: pointer; font-size: 12.5px;
+      padding: 8px 11px; border-radius: 9px; cursor: pointer; font-size: 12.5px;
       background: var(--surface-2); border: 1px solid transparent;
     }
     .palette-item:hover, .palette-item.selected { background: var(--surface-3); border-color: var(--cyan); }
 
-    /* Toast Container */
-    #toastContainer {
-      position: fixed; right: 18px; bottom: 18px; z-index: 250;
-      display: flex; flex-direction: column; gap: 8px; max-width: 360px;
+    /* ==================================================================
+       RESPONSIVE MOBILE / TABLET SHELL (< 980px)
+       ================================================================== */
+    @media (max-width: 980px) {
+      .app-shell { grid-template-columns: 1fr !important; }
+      .sidebar {
+        position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border);
+        flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 10px 14px;
+      }
+      .brand-box { border-bottom: none; padding: 0; }
+      .nav-section-lbl, .sidebar-spacer, .sidebar-card, .collapse-btn { display: none !important; }
+      .nav-list { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+      .nav-item { width: auto; padding: 6px 10px; font-size: 12px; }
+      .sidebar-actions { flex-direction: row; }
+      .topbar { padding: 10px 14px; }
+      .workspace { padding: 12px 14px 24px; }
     }
-    .toast {
-      background: rgba(15, 23, 42, 0.96); border: 1px solid var(--border-strong);
-      border-left: 4px solid var(--cyan); border-radius: 10px; padding: 10px 14px;
-      font-size: 12.5px; box-shadow: 0 10px 28px rgba(0,0,0,0.5);
-      animation: slideIn 0.2s ease;
-    }
-    .toast.success { border-left-color: var(--green); }
-    .toast.warn { border-left-color: var(--gold); }
-    .toast.danger { border-left-color: var(--red); }
-    @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
-<body>
+<body data-view="overview">
   <div id="graphTooltip"></div>
   <div id="toastContainer"></div>
 
-  <div class="container">
-    <!-- Top Control Header -->
-    <div class="topbar">
-      <div class="brand">
-        <img id="netIcon" alt="CN" />
-        <div>
-          <div class="brand-title-row">
-            <h1 id="brandTitle">Web Panel Control • Clasher Network</h1>
+  <div class="app-shell">
+    <!-- Collapsible Left Sidebar Navigation Rail -->
+    <aside class="sidebar">
+      <div class="brand-box">
+        <img id="netIcon" class="brand-logo" alt="CN" />
+        <div class="brand-meta">
+          <div class="brand-title" id="brandTitle">Clasher Network</div>
+          <div class="brand-badges">
             <span class="ver-tag" id="verTag">v2.0.0</span>
-            <span class="demo-tag" id="demoTag" title="Interactive GitHub Pages showcase with real live player count from play.clashernetwork.fun">✨ LIVE DEMO</span>
-          </div>
-          <div class="sub">
-            <span id="sseDot" class="live-dot"></span>
-            <span id="netSub">Connecting to local real-time stream...</span>
+            <span class="demo-tag" id="demoTag" title="Interactive GitHub Pages showcase with live network ping">LIVE DEMO</span>
           </div>
         </div>
       </div>
 
-      <div class="kpis">
-        <div class="kpi">
-          <div class="k-lbl">Total Online</div>
-          <div class="k-val" id="netPlayers" style="color: var(--green);">-- / --</div>
-          <div class="k-sub" id="netMotdSub">direct tcp</div>
-        </div>
-        <div class="kpi" id="peakKpi" title="All-Time Peak">
-          <div class="k-lbl">All-Time Peak</div>
-          <div class="k-val" id="netPeak" style="color: var(--gold);">81</div>
-          <div class="k-sub" id="netPeakAt">record</div>
-        </div>
-        <div class="kpi">
-          <div class="k-lbl">Network Ping</div>
-          <div class="k-val" id="netPing" style="color: var(--cyan);">-- ms</div>
-          <div class="k-sub" id="netAvgPing">0s cache</div>
-        </div>
-        <div class="kpi">
-          <div class="k-lbl">Uptime</div>
-          <div class="k-val" id="netUptime" style="color: var(--purple);">100%</div>
-          <div class="k-sub" id="netUptimeLbl">24h window</div>
-        </div>
-        <div class="kpi">
-          <div class="k-lbl">Health</div>
-          <div class="k-val" id="healthScore" style="color: var(--green);">100</div>
-          <div class="k-sub" id="healthSub">all nominal</div>
-        </div>
+      <div>
+        <div class="nav-section-lbl">Mission Control</div>
+        <nav class="nav-list" id="sidebarNav">
+          <button class="nav-item active" data-view="overview" onclick="setView('overview')">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span class="nav-label">Command Center</span>
+          </button>
+          <button class="nav-item" data-view="nodes" onclick="setView('nodes')">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/></svg>
+            <span class="nav-label">Node Fleet</span>
+            <span class="nav-badge" id="navFleetBadge">0/0</span>
+          </button>
+          <button class="nav-item" data-view="terminal" onclick="setView('terminal')">
+            <svg class="ico" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            <span class="nav-label">Live Console</span>
+            <span class="live-dot" id="navWsDot" style="width:6px;height:6px;"></span>
+          </button>
+          <button class="nav-item" data-view="analytics" onclick="setView('analytics')">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+            <span class="nav-label">Analytics &amp; SLA</span>
+          </button>
+        </nav>
       </div>
 
-      <div class="actions">
-        <a id="ghBtn" class="btn" href="https://github.com/Pranjal3125/Web-Panel-Control" target="_blank" rel="noopener noreferrer" style="display:none; text-decoration:none;">⭐ GitHub ↗</a>
-        <button class="btn" onclick="openPalette()" title="Quick Command Palette (Ctrl+K)">⌘ Palette <span class="kbd">Ctrl+K</span></button>
-        <button class="btn" id="soundBtn" onclick="toggleSound()" title="Synthesized Sound Alerts">🔇 Sound</button>
-        <button class="btn" id="notifyBtn" onclick="toggleNotify()" title="Desktop Browser Notifications">🔔 Notify</button>
-        <button class="btn" onclick="openSettings()">⚙ Settings</button>
-        <button class="btn primary" onclick="poll(true)">↻ Sync</button>
-      </div>
-    </div>
+      <div class="sidebar-spacer"></div>
 
-    <!-- Network Analytics + Intelligence Hub -->
-    <div class="overview-row">
-      <div class="panel-box">
-        <div class="range-bar">
-          <div class="dist-legend" id="distLegend"></div>
-          <div class="tabs" id="rangeTabs">
+      <div class="sidebar-card">
+        <div class="stream-status-row">
+          <span id="sseDot" class="live-dot"></span>
+          <span id="streamModeLbl">Connecting...</span>
+        </div>
+        <div class="stream-sub-row">
+          <span id="sseClientsLbl">Local Engine</span>
+          <span id="sidebarHealthLbl">100% Health</span>
+        </div>
+        <button type="button" class="arm-status-pill" id="sidebarArmPill" onclick="focusTerminalAdmin()">
+          <span id="sidebarArmText">SAFE LOCKED</span>
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button class="btn" onclick="openSettings()" title="Network & Server Settings">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="btn-lbl">Settings</span>
+        </button>
+        <button class="btn collapse-btn" onclick="toggleSidebar()" title="Collapse / Expand Sidebar">
+          <span style="display:inline-flex;align-items:center;gap:6px;">
+            <svg class="ico" id="collapseIco" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            <span class="btn-lbl">Collapse Rail</span>
+          </span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-col">
+      <!-- Sticky Glass Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="view-heading" id="viewHeading">Command Center</div>
+          <button type="button" class="ip-pill" id="copyIpBtn" onclick="copyServerIp()" title="Click to copy server address">
+            <svg class="ico ico-sm" style="color:var(--green);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span id="netHostText">play.clashernetwork.fun</span>
+            <svg class="ico ico-sm" style="color:var(--dim);" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+          <span class="motd-chip" id="netMotdChip" style="display:none;"></span>
+          <span class="sync-meta" id="netSub">Connecting...</span>
+        </div>
+
+        <div class="topbar-right">
+          <div class="tabs" id="rangeTabs" title="Global Telemetry Window">
             <button class="tab active" data-range="live" onclick="setRange('live')">Live</button>
             <button class="tab" data-range="15m" onclick="setRange('15m')">15m</button>
             <button class="tab" data-range="1h" onclick="setRange('1h')">1h</button>
             <button class="tab" data-range="6h" onclick="setRange('6h')">6h</button>
             <button class="tab" data-range="24h" onclick="setRange('24h')">24h</button>
           </div>
+          <button class="btn" onclick="openPalette()" title="Command Palette (Ctrl+K)">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Palette</span>
+            <span class="kbd">Ctrl+K</span>
+          </button>
+          <button class="btn" id="themeBtn" onclick="cycleTheme()" title="Switch Theme">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <span id="themeLbl">Obsidian</span>
+          </button>
+          <button class="btn" id="soundBtn" onclick="toggleSound()" title="Synthesized Sound Alerts">Sound</button>
+          <button class="btn" id="notifyBtn" onclick="toggleNotify()" title="Desktop Browser Notifications">Notify</button>
+          <button class="btn primary" onclick="poll(true)" title="Force Sync Now">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            <span>Sync</span>
+          </button>
+          <a id="ghBtn" class="btn" href="https://github.com/Pranjal3125/Web-Panel-Control" target="_blank" rel="noopener noreferrer" style="display:none;">GitHub ↗</a>
         </div>
-        <div class="dist-track" id="distTrack"></div>
-        <div class="chart-wrap">
-          <div class="chart-legend">
-            <span>Total Network Player Trend</span>
-            <div class="chart-opts">
-              <button class="chip" id="netLatChip" onclick="toggleNetLatency()">+ Latency ms</button>
-              <span id="netHistPts">0 pts</span>
+      </header>
+
+      <!-- Workspace -->
+      <main class="workspace">
+        <!-- Hero Telemetry Strip -->
+        <section class="hero-strip" id="heroStrip">
+          <div class="hero-card" style="--hc-accent: var(--green);">
+            <div class="hc-top">
+              <span class="hc-lbl">Live Players</span>
+              <span class="hc-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            </div>
+            <div class="hc-val" id="netPlayers" style="color:var(--green);">-- / --</div>
+            <div class="hc-bar"><div class="hc-fill" id="netCapFill" style="width:0%; background:var(--green);"></div></div>
+            <div class="hc-sub" id="netMotdSub">direct tcp</div>
+          </div>
+
+          <div class="hero-card" id="peakKpi" style="--hc-accent: var(--gold);">
+            <div class="hc-top">
+              <span class="hc-lbl">All-Time Peak</span>
+              <span class="record-badge" id="newRecordBadge">NEW RECORD</span>
+              <span class="hc-ico" style="color:var(--gold);"><svg class="ico" viewBox="0 0 24 24"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg></span>
+            </div>
+            <div class="hc-val" id="netPeak" style="color:var(--gold);">81</div>
+            <div class="hc-bar"><div class="hc-fill" id="peakPctFill" style="width:0%; background:var(--gold);"></div></div>
+            <div class="hc-sub" id="netPeakAt">record</div>
+          </div>
+
+          <div class="hero-card" style="--hc-accent: var(--cyan);">
+            <div class="hc-top">
+              <span class="hc-lbl">Network Latency</span>
+              <div class="sig-bars" id="sigBars" title="Signal Quality">
+                <span class="sig-bar"></span><span class="sig-bar"></span><span class="sig-bar"></span><span class="sig-bar"></span>
+              </div>
+            </div>
+            <div class="hc-val" id="netPing" style="color:var(--cyan);">-- ms</div>
+            <div class="hc-sub" id="netAvgPing">0s cache</div>
+          </div>
+
+          <div class="hero-card" style="--hc-accent: var(--purple);">
+            <div class="hc-top">
+              <span class="hc-lbl">Network Uptime</span>
+              <span class="pill running" id="slaTierPill" style="font-size:9px; padding:2px 6px;">SLA</span>
+            </div>
+            <div class="hc-val" id="netUptime" style="color:var(--purple);">100%</div>
+            <div class="hc-sub" id="netUptimeLbl">24h window</div>
+          </div>
+
+          <div class="hero-card" style="--hc-accent: var(--green);">
+            <div class="health-card-body">
+              <div>
+                <div class="hc-lbl">Cluster Health</div>
+                <div class="hc-val" id="healthWord" style="font-size:17px; margin-top:6px; color:var(--green);">Nominal</div>
+                <div class="hc-sub" id="healthSub" style="margin-top:4px;">all systems nominal</div>
+              </div>
+              <div class="health-ring-wrap">
+                <svg class="health-ring" viewBox="0 0 52 52">
+                  <circle class="health-ring-bg" cx="26" cy="26" r="22"></circle>
+                  <circle class="health-ring-fg" id="healthRingArc" cx="26" cy="26" r="22"></circle>
+                </svg>
+                <div class="health-ring-num" id="healthScore">100</div>
+              </div>
             </div>
           </div>
-          <canvas id="chart-network" class="net-chart"></canvas>
-        </div>
-      </div>
+        </section>
 
-      <div class="panel-box">
-        <div class="range-bar">
-          <div class="tabs" id="intelTabs">
-            <button class="tab active" data-intel="alerts" onclick="setIntelTab('alerts')">🔔 Alerts <span id="alertCnt" class="badge-cnt" style="display:none;">0</span></button>
-            <button class="tab" data-intel="diagnostics" onclick="setIntelTab('diagnostics')">🩺 Diagnostics <span id="diagCnt" class="badge-cnt" style="display:none;">0</span></button>
-            <button class="tab" data-intel="activity" onclick="setIntelTab('activity')">👥 Activity</button>
-            <button class="tab" data-intel="audit" onclick="setIntelTab('audit')">🛡 Audit</button>
-            <button class="tab" data-intel="heatmap" onclick="setIntelTab('heatmap')">📊 24h Peak</button>
+        <!-- Overview Analytics + Intelligence Hub -->
+        <div class="overview-grid">
+          <section class="panel-box" id="overviewSection">
+            <div class="panel-head">
+              <div class="panel-title">
+                <svg class="ico" style="color:var(--green);" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                <span>Network Player Distribution &amp; Trend</span>
+              </div>
+              <div class="chart-opts">
+                <button class="chip" id="netLatChip" onclick="toggleNetLatency()">+ Latency ms</button>
+                <span class="sync-meta" id="netHistPts">0 pts</span>
+              </div>
+            </div>
+            <div class="dist-legend" id="distLegend"></div>
+            <div class="dist-track" id="distTrack"></div>
+            <div class="chart-wrap">
+              <canvas id="chart-network" class="net-chart"></canvas>
+            </div>
+          </section>
+
+          <section class="panel-box" id="intelSection">
+            <div class="panel-head">
+              <div class="tabs" id="intelTabs">
+                <button class="tab active" data-intel="alerts" onclick="setIntelTab('alerts')">Alerts <span id="alertCnt" class="badge-cnt" style="display:none;">0</span></button>
+                <button class="tab" data-intel="diagnostics" onclick="setIntelTab('diagnostics')">Diagnostics <span id="diagCnt" class="badge-cnt" style="display:none;">0</span></button>
+                <button class="tab" data-intel="activity" onclick="setIntelTab('activity')">Activity</button>
+                <button class="tab" data-intel="audit" onclick="setIntelTab('audit')">Audit</button>
+                <button class="tab" data-intel="heatmap" onclick="setIntelTab('heatmap')">24h Peak</button>
+              </div>
+              <div style="display:flex; gap:5px; align-items:center;">
+                <button class="btn sm" id="exportIntelBtn" onclick="exportIntel()" style="display:none;">Export .txt</button>
+                <button class="btn sm" id="clearAlertsBtn" onclick="clearAlerts()" style="display:none;">Clear</button>
+              </div>
+            </div>
+            <div id="intelBody" style="flex:1; display:flex; flex-direction:column;">
+              <div id="intelFeed" class="intel-feed"></div>
+              <div id="heatmapWrap" style="display:none;">
+                <canvas id="chart-heatmap" class="heat-chart"></canvas>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Analytics View SLA Summary Table -->
+        <section class="panel-box" id="slaSection">
+          <div class="panel-head">
+            <div class="panel-title">
+              <svg class="ico" style="color:var(--cyan);" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>Node SLA &amp; Telemetry Summary (<span id="slaRangeLbl">LIVE</span>)</span>
+            </div>
           </div>
-          <button class="btn sm" id="clearAlertsBtn" onclick="clearAlerts()" style="display:none;">Clear</button>
-        </div>
-        <div id="intelBody">
-          <div id="intelFeed" class="intel-feed"></div>
-          <div id="heatmapWrap" style="display:none;">
-            <canvas id="chart-heatmap" class="heat-chart"></canvas>
+          <div class="sla-table-wrap">
+            <table class="sla-table">
+              <thead>
+                <tr>
+                  <th>Node</th>
+                  <th>Mode</th>
+                  <th>State</th>
+                  <th>Uptime</th>
+                  <th>Peak CPU / Players</th>
+                  <th>Avg Ping / RAM</th>
+                  <th>TPS</th>
+                  <th>Lag Spikes</th>
+                </tr>
+              </thead>
+              <tbody id="slaTableBody"></tbody>
+            </table>
           </div>
-        </div>
-      </div>
-    </div>
+        </section>
 
-    <!-- Reorderable Server Grid (Zero-Flicker In-Place Updates) -->
-    <div id="serverGrid" class="grid"></div>
+        <!-- Server Fleet Section -->
+        <section id="fleetSection">
+          <div class="fleet-banner" id="fleetBanner">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <svg class="ico ico-lg" style="color:var(--cyan);" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/></svg>
+              <div>
+                <div style="font-size:14.5px; font-weight:800;">Node Fleet Operations</div>
+                <div style="font-size:11.5px; color:var(--muted);" id="fleetBannerSub">Drag cards to customize cluster layout</div>
+              </div>
+            </div>
+            <div style="font-size:12px; color:var(--muted); font-family:ui-monospace,monospace;" id="fleetAggregateMeta"></div>
+          </div>
 
-    <!-- Real-Time Multi-Tab Chat & Console Deck -->
-    <div class="chat-card">
-      <div class="chat-toolbar">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:9px;">
-          <strong style="font-size:15px;">💬 Real-Time Streams</strong>
-          <span id="wsBadge" class="pill starting">Connecting...</span>
-          <div class="tabs" id="streamTabs"></div>
-        </div>
-        <div class="chat-controls">
-          <input id="chatSearch" type="text" placeholder="Filter player, text, or /regex/..." oninput="renderTerminal()" style="width:210px;" />
-          <button class="chip" id="regexChip" onclick="toggleRegex()" title="Toggle Regex matching">.*</button>
-          <select id="sevFilter" onchange="renderTerminal()">
-            <option value="all">All Lines</option>
-            <option value="flagged">Flagged Only</option>
-            <option value="warn_err">Warn / Error / AC</option>
-          </select>
-          <label style="font-size:11.5px; color:var(--muted); display:flex; align-items:center; gap:5px; cursor:pointer;">
-            <input id="autoScroll" type="checkbox" checked /> Auto-scroll
-          </label>
-          <button class="btn sm" onclick="copyTerminal()">📋 Copy</button>
-          <button class="btn sm" onclick="exportLogs()">⬇ Export .txt</button>
-        </div>
-      </div>
+          <div class="fleet-toolbar">
+            <div class="fleet-left">
+              <strong style="font-size:14px;">Cluster Nodes</strong>
+              <span class="nav-badge" id="fleetSummaryBadge">0 online</span>
+              <div class="tabs" id="fleetFilterTabs">
+                <button class="tab active" data-ff="all" onclick="setFleetFilter('all')">All</button>
+                <button class="tab" data-ff="online" onclick="setFleetFilter('online')">Online</button>
+                <button class="tab" data-ff="pterodactyl" onclick="setFleetFilter('pterodactyl')">Pterodactyl</button>
+                <button class="tab" data-ff="mc_ping" onclick="setFleetFilter('mc_ping')">Direct Ping</button>
+              </div>
+            </div>
+            <div class="fleet-right">
+              <input id="fleetSearch" type="text" placeholder="Filter nodes..." oninput="applyFleetFilter()" style="width:170px;" />
+              <button class="btn sm" id="resetOrderBtn" onclick="resetCardOrder()" style="display:none;">Reset Order</button>
+            </div>
+          </div>
 
-      <div id="chatFeed" class="chat-feed">
-        <div style="color:var(--muted);">Connecting to Pterodactyl live WebSockets...</div>
-      </div>
+          <div id="serverGrid" class="grid"></div>
+        </section>
 
-      <!-- Safety-Locked Admin Action Deck -->
-      <div class="cmd-deck" id="cmdDeck">
-        <div class="cmd-bar">
-          <label style="font-size:12px; color:var(--text); font-weight:600; display:flex; align-items:center; gap:6px; cursor:pointer;">
-            <input id="unlockCmd" type="checkbox" onchange="toggleCmdInput()" /> 🔓 Unlock Admin Actions
-          </label>
-          <select id="cmdTarget" disabled></select>
-          <input id="cmdInput" type="text" placeholder="Type console command (↑/↓ history)..." disabled onkeydown="handleCmdKey(event)" />
-          <button id="cmdBtn" class="btn primary" onclick="sendCmd()" disabled>Send</button>
-          <button id="startBtn" class="btn" onclick="requestPower('start')" disabled>▶ Start</button>
-          <button id="restartBtn" class="btn warn-btn" onclick="requestPower('restart')" disabled>↻ Restart</button>
-          <button id="stopBtn" class="btn danger" onclick="requestPower('stop')" disabled>■ Stop</button>
-        </div>
-        <div class="macro-row">
-          <span>Quick Macros:</span>
-          <button class="chip macro-btn" onclick="runMacro('tps')" disabled>tps</button>
-          <button class="chip macro-btn" onclick="runMacro('list')" disabled>list</button>
-          <button class="chip macro-btn" onclick="runMacro('save-all')" disabled>save-all</button>
-          <button class="chip macro-btn" onclick="runMacro('spark tps')" disabled>spark tps</button>
-          <button class="chip macro-btn" onclick="runMacro('gc')" disabled>gc</button>
-          <span style="margin-left:auto; color:var(--dim);" id="streamMeta">0 lines</span>
-        </div>
-      </div>
+        <!-- Cinema Real-Time Terminal & Admin Command Deck -->
+        <section class="chat-card" id="terminalSection">
+          <div class="chat-toolbar">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:9px;">
+              <strong style="font-size:14.5px; display:inline-flex; align-items:center; gap:7px;">
+                <svg class="ico" style="color:var(--cyan);" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                <span>Real-Time Streams</span>
+              </strong>
+              <span id="wsBadge" class="pill starting">Connecting...</span>
+              <div class="tabs" id="streamTabs"></div>
+            </div>
+            <div class="chat-controls">
+              <input id="chatSearch" type="text" placeholder="Filter player, text, or /regex/..." oninput="renderTerminal()" style="width:205px;" />
+              <button class="chip" id="regexChip" onclick="toggleRegex()" title="Toggle Regex matching">.*</button>
+              <select id="sevFilter" onchange="renderTerminal()">
+                <option value="all">All Lines</option>
+                <option value="flagged">Flagged Only</option>
+                <option value="warn_err">Warn / Error / AC</option>
+              </select>
+              <div class="tabs" title="Terminal Font Size">
+                <button class="tab" data-tsize="sm" onclick="setTermSize('sm')">S</button>
+                <button class="tab active" data-tsize="md" onclick="setTermSize('md')">M</button>
+                <button class="tab" data-tsize="lg" onclick="setTermSize('lg')">L</button>
+              </div>
+              <label style="font-size:11.5px; color:var(--muted); display:flex; align-items:center; gap:5px; cursor:pointer;">
+                <input id="autoScroll" type="checkbox" checked /> Auto-scroll
+              </label>
+              <button class="btn sm" onclick="copyTerminal()">Copy</button>
+              <button class="btn sm" onclick="exportLogs()">Export .txt</button>
+              <button class="btn sm" id="termExpandBtn" onclick="toggleTerminalFocus()" title="Toggle Full Console Workspace">Expand</button>
+            </div>
+          </div>
+
+          <div class="terminal-wrap">
+            <div id="chatFeed" class="chat-feed">
+              <div style="color:#64748b;">Connecting to Pterodactyl live WebSockets...</div>
+            </div>
+            <button type="button" class="jump-live-btn" id="jumpLiveBtn" onclick="jumpToLive()">↓ Jump to live</button>
+          </div>
+
+          <!-- Safety-Locked Admin Action Deck -->
+          <div class="cmd-deck" id="cmdDeck">
+            <div class="cmd-bar">
+              <label class="arm-switch" title="Safety Lock — Toggle to enable console commands & power controls">
+                <input id="unlockCmd" type="checkbox" onchange="toggleCmdInput()" />
+                <span class="arm-track"></span>
+                <span id="armSwitchTxt">SAFE LOCKED</span>
+              </label>
+              <select id="cmdTarget" disabled></select>
+              <input id="cmdInput" type="text" placeholder="Type console command (↑/↓ history)..." disabled onkeydown="handleCmdKey(event)" />
+              <button id="cmdBtn" class="btn primary" onclick="sendCmd()" disabled>Send</button>
+              <button id="startBtn" class="btn" onclick="requestPower('start')" disabled>▶ Start</button>
+              <button id="restartBtn" class="btn warn-btn" onclick="requestPower('restart')" disabled>↻ Restart</button>
+              <button id="stopBtn" class="btn danger" onclick="requestPower('stop')" disabled>■ Stop</button>
+            </div>
+            <div class="macro-row">
+              <span>Quick Macros:</span>
+              <button class="chip macro-btn" onclick="runMacro('tps')" disabled>tps</button>
+              <button class="chip macro-btn" onclick="runMacro('list')" disabled>list</button>
+              <button class="chip macro-btn" onclick="runMacro('save-all')" disabled>save-all</button>
+              <button class="chip macro-btn" onclick="runMacro('spark tps')" disabled>spark tps</button>
+              <button class="chip macro-btn" onclick="runMacro('gc')" disabled>gc</button>
+              <span style="margin-left:auto; color:var(--dim); font-family:ui-monospace,monospace;" id="streamMeta">0 lines</span>
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
   </div>
 
-  <!-- Settings Modal -->
+  <!-- Tabbed Settings Studio Modal -->
   <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this) closeSettings()">
     <div class="modal">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2 style="font-size:16px;">⚙ Web Panel Control v2.0 Settings</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <h2 style="font-size:16px; font-weight:800;">Control Center Settings</h2>
+          <div class="tabs" id="settingsTabs">
+            <button class="tab active" data-stab="network" onclick="setSettingsTab('network')">Network</button>
+            <button class="tab" data-stab="nodes" onclick="setSettingsTab('nodes')">Server Nodes</button>
+            <button class="tab" data-stab="alerts" onclick="setSettingsTab('alerts')">Alerts &amp; Webhook</button>
+          </div>
+        </div>
         <button class="btn sm" onclick="closeSettings()">✕ Close</button>
       </div>
-      <div id="settingsBody" style="display:flex; flex-direction:column; gap:10px;"></div>
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:4px;">
+      <div id="settingsBody"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:6px; border-top:1px solid var(--border);">
         <div style="display:flex; gap:6px;">
           <button class="btn sm" onclick="addServerDraft('pterodactyl')">+ Add Pterodactyl</button>
           <button class="btn sm" onclick="addServerDraft('mc_ping')">+ Add Direct MC Ping</button>
@@ -537,10 +1297,10 @@
     </div>
   </div>
 
-  <!-- Command Palette Modal (Ctrl+K) -->
+  <!-- Raycast-Grade Command Palette Modal (Ctrl+K) -->
   <div id="paletteModal" class="modal-backdrop" onclick="if(event.target===this) closePalette()">
     <div class="modal palette">
-      <input id="paletteInput" type="text" placeholder="Jump to timeframe, tab, action, or setting..." oninput="renderPalette()" onkeydown="handlePaletteKey(event)" />
+      <input id="paletteInput" type="text" placeholder="Jump to view, server console, timeframe, theme, or action..." oninput="renderPalette()" onkeydown="handlePaletteKey(event)" />
       <div id="paletteList" class="palette-list"></div>
     </div>
   </div>
@@ -549,9 +1309,27 @@
     // ------------------------------------------------------------------
     // State & Persistence
     // ------------------------------------------------------------------
+    const THEMES = [
+      { id: "obsidian", label: "Obsidian" },
+      { id: "forge", label: "Forge" },
+      { id: "arctic", label: "Arctic" }
+    ];
+    const VIEW_TITLES = {
+      overview: "Command Center",
+      nodes: "Node Fleet",
+      terminal: "Live Console",
+      analytics: "Analytics & SLA"
+    };
+
+    let activeView = localStorage.getItem("wpc_view") || "overview";
+    let activeTheme = localStorage.getItem("wpc_theme") || "obsidian";
+    let sidebarCollapsed = localStorage.getItem("wpc_sidebar_collapsed") === "1";
     let activeStream = "chat";
     let activeRange = "live";
     let activeIntel = "alerts";
+    let activeSettingsTab = "network";
+    let fleetFilter = "all";
+    let termSize = localStorage.getItem("wpc_term_size") || "md";
     let showNetLatency = false;
     let useRegex = false;
     let soundEnabled = localStorage.getItem("wpc_sound") === "1";
@@ -575,7 +1353,99 @@
     const hoveredIndex = {}; // canvasId -> index for vertical crosshair guide
 
     // ------------------------------------------------------------------
-    // Utilities & Audio/Toast/Notifications
+    // Theme, Shell View & Sidebar State
+    // ------------------------------------------------------------------
+    function applyTheme(themeId, redraw = true) {
+      if (!THEMES.some(t => t.id === themeId)) themeId = "obsidian";
+      activeTheme = themeId;
+      document.documentElement.dataset.theme = themeId;
+      localStorage.setItem("wpc_theme", themeId);
+      const tObj = THEMES.find(t => t.id === themeId);
+      const lbl = document.getElementById("themeLbl");
+      if (lbl && tObj) lbl.textContent = tObj.label;
+      if (redraw) redrawVisibleCharts();
+    }
+
+    function cycleTheme() {
+      const idx = THEMES.findIndex(t => t.id === activeTheme);
+      const next = THEMES[(idx + 1) % THEMES.length];
+      applyTheme(next.id, true);
+      showToast(`Theme switched to ${next.label}`, "info");
+    }
+
+    function applySidebarState() {
+      document.body.classList.toggle("sidebar-collapsed", sidebarCollapsed);
+      const ico = document.getElementById("collapseIco");
+      if (ico) {
+        ico.innerHTML = sidebarCollapsed
+          ? '<polyline points="9 18 15 12 9 6"/>'
+          : '<polyline points="15 18 9 12 15 6"/>';
+      }
+    }
+
+    function toggleSidebar() {
+      sidebarCollapsed = !sidebarCollapsed;
+      localStorage.setItem("wpc_sidebar_collapsed", sidebarCollapsed ? "1" : "0");
+      applySidebarState();
+      setTimeout(redrawVisibleCharts, 240);
+    }
+
+    function setView(viewId) {
+      if (!VIEW_TITLES[viewId]) viewId = "overview";
+      activeView = viewId;
+      localStorage.setItem("wpc_view", viewId);
+      document.body.dataset.view = viewId;
+      document.getElementById("viewHeading").textContent = VIEW_TITLES[viewId];
+      document.querySelectorAll("#sidebarNav .nav-item").forEach(el => {
+        el.classList.toggle("active", el.dataset.view === viewId);
+      });
+      const expBtn = document.getElementById("termExpandBtn");
+      if (expBtn) expBtn.textContent = viewId === "terminal" ? "Exit Focus" : "Expand";
+      if (viewId === "analytics") setIntelTab("heatmap", false);
+      requestAnimationFrame(() => {
+        if (latestData) {
+          renderOverview(latestData.network || {}, latestData.servers || []);
+          renderIntelPanel();
+          renderServers(latestData.servers || []);
+          renderSlaTable(latestData.servers || []);
+        }
+      });
+    }
+
+    function toggleTerminalFocus() {
+      setView(activeView === "terminal" ? "overview" : "terminal");
+    }
+
+    function focusTerminalAdmin() {
+      if (activeView !== "overview" && activeView !== "terminal") setView("terminal");
+      const deck = document.getElementById("cmdDeck");
+      deck?.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (!document.getElementById("unlockCmd").checked) {
+        document.getElementById("unlockCmd").click();
+      } else {
+        document.getElementById("cmdInput").focus();
+      }
+    }
+
+    function openNodeConsole(serverKey) {
+      setStream(`console:${serverKey}`);
+      if (activeView !== "overview" && activeView !== "terminal") setView("terminal");
+      document.getElementById("terminalSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function redrawVisibleCharts() {
+      requestAnimationFrame(() => {
+        if (!latestData) return;
+        renderOverview(latestData.network || {}, latestData.servers || []);
+        renderServers(latestData.servers || []);
+        if (activeIntel === "heatmap" || activeView === "analytics") {
+          drawHeatmap(latestData.heatmap || []);
+        }
+      });
+    }
+
+    // ------------------------------------------------------------------
+    // Utilities & Audio / Toast / Notifications
     // ------------------------------------------------------------------
     function escapeHtml(s) {
       return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -592,6 +1462,17 @@
     }
     function fmtTime(epochSec) {
       return new Date(epochSec * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+    function cssVar(name, fallback) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+    }
+
+    function copyServerIp() {
+      const host = document.getElementById("netHostText")?.textContent?.trim() || "play.clashernetwork.fun";
+      navigator.clipboard?.writeText(host).then(
+        () => showToast(`Copied server IP: ${host}`, "success"),
+        () => showToast("Clipboard copy failed", "warn")
+      );
     }
 
     function showToast(msg, level = "info") {
@@ -634,10 +1515,10 @@
 
     function syncToggleButtons() {
       const sb = document.getElementById("soundBtn");
-      sb.textContent = soundEnabled ? "🔊 Sound" : "🔇 Sound";
+      sb.textContent = soundEnabled ? "Sound ON" : "Sound";
       sb.classList.toggle("active-toggle", soundEnabled);
       const nb = document.getElementById("notifyBtn");
-      nb.textContent = notifyEnabled ? "🔔 Notify ON" : "🔔 Notify";
+      nb.textContent = notifyEnabled ? "Notify ON" : "Notify";
       nb.classList.toggle("active-toggle", notifyEnabled);
     }
 
@@ -668,22 +1549,22 @@
     }
 
     // ------------------------------------------------------------------
-    // Timeframe, Intel & Stream Switching
+    // Timeframe, Intel, Terminal Size & Stream Switching
     // ------------------------------------------------------------------
     function setRange(rng) {
       activeRange = rng;
       document.querySelectorAll("#rangeTabs .tab").forEach(b => b.classList.toggle("active", b.dataset.range === rng));
       document.getElementById("netUptimeLbl").textContent = rng === "live" ? "24h window" : `${rng} window`;
+      document.getElementById("slaRangeLbl").textContent = rng.toUpperCase();
       poll();
     }
 
-    function setIntelTab(tab) {
+    function setIntelTab(tab, redrawNow = true) {
       activeIntel = tab;
       document.querySelectorAll("#intelTabs .tab").forEach(b => b.classList.toggle("active", b.dataset.intel === tab));
-      document.getElementById("clearAlertsBtn").style.display = tab === "alerts" ? "inline-flex" : "none";
       document.getElementById("intelFeed").style.display = tab === "heatmap" ? "none" : "flex";
       document.getElementById("heatmapWrap").style.display = tab === "heatmap" ? "block" : "none";
-      renderIntelPanel();
+      if (redrawNow) renderIntelPanel();
     }
 
     function toggleNetLatency() {
@@ -696,6 +1577,16 @@
       useRegex = !useRegex;
       document.getElementById("regexChip").classList.toggle("active", useRegex);
       renderTerminal();
+    }
+
+    function setTermSize(sz) {
+      termSize = ["sm", "md", "lg"].includes(sz) ? sz : "md";
+      localStorage.setItem("wpc_term_size", termSize);
+      const feed = document.getElementById("chatFeed");
+      feed.classList.remove("size-sm", "size-lg");
+      if (termSize === "sm") feed.classList.add("size-sm");
+      if (termSize === "lg") feed.classList.add("size-lg");
+      document.querySelectorAll("[data-tsize]").forEach(b => b.classList.toggle("active", b.dataset.tsize === termSize));
     }
 
     function setStream(streamId) {
@@ -755,18 +1646,25 @@
     function drawSmoothGraph(canvasId, rawHistory, opts) {
       const canvas = document.getElementById(canvasId);
       if (!canvas) return;
+      const cssW = canvas.clientWidth;
+      const cssH = canvas.clientHeight || opts.height || 108;
+      if (!cssW || cssW < 20) return;
+
       const dpr = window.devicePixelRatio || 1;
-      const cssW = canvas.clientWidth || 540;
-      const cssH = opts.height || 106;
       canvas.width = Math.floor(cssW * dpr);
       canvas.height = Math.floor(cssH * dpr);
       const ctx = canvas.getContext("2d");
       ctx.scale(dpr, dpr);
 
-      const padL = 38, padR = 14, padT = 10, padB = 14;
+      const gridCol = cssVar("--chart-grid", "rgba(148,163,184,0.12)");
+      const textCol = cssVar("--chart-text", "#64748b");
+      const crossCol = cssVar("--chart-crosshair", "rgba(248,250,252,0.38)");
+      const dotStroke = cssVar("--chart-dot-stroke", "#ffffff");
+
+      const padL = 40, padR = 14, padT = 10, padB = 14;
       const w = cssW - padL - padR, h = cssH - padT - padB;
       if (!rawHistory || rawHistory.length < 2) {
-        ctx.fillStyle = "#64748b";
+        ctx.fillStyle = textCol;
         ctx.font = "12px sans-serif";
         ctx.fillText("Collecting real-time data points...", padL, cssH / 2 + 4);
         return;
@@ -777,10 +1675,11 @@
       const minVal = opts.minVal || 0;
       const range = Math.max(1, maxVal - minVal);
 
-      // Grid lines
-      ctx.strokeStyle = "rgba(148,163,184,0.11)";
-      ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
-      ctx.fillStyle = "#64748b"; ctx.font = "10px ui-monospace, monospace";
+      ctx.strokeStyle = gridCol;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.fillStyle = textCol;
+      ctx.font = "10px ui-monospace, monospace";
       for (let g = 0; g <= 2; g++) {
         const y = padT + (h * g) / 2;
         const val = Math.round(maxVal - (range * g) / 2);
@@ -805,7 +1704,6 @@
       };
       attachHover(canvasId);
 
-      // Optional secondary shaded area (RAM % or Latency ms)
       if (opts.secondaryFn) {
         ctx.beginPath();
         rawHistory.forEach((r, i) => {
@@ -816,18 +1714,17 @@
         });
         if (opts.secondaryLineColor) {
           ctx.strokeStyle = opts.secondaryLineColor;
-          ctx.lineWidth = 1.4;
+          ctx.lineWidth = 1.5;
           ctx.setLineDash([4, 3]);
           ctx.stroke();
           ctx.setLineDash([]);
         } else {
           ctx.lineTo(padL + w, padT + h); ctx.lineTo(padL, padT + h); ctx.closePath();
-          ctx.fillStyle = "rgba(148,163,184,0.13)";
+          ctx.fillStyle = "rgba(148, 163, 184, 0.14)";
           ctx.fill();
         }
       }
 
-      // Smooth primary curve + gradient fill
       ctx.beginPath();
       ctx.moveTo(pts[0].x, pts[0].y);
       for (let i = 1; i < pts.length; i++) {
@@ -840,7 +1737,7 @@
       ctx.save();
       ctx.lineTo(last.x, padT + h); ctx.lineTo(pts[0].x, padT + h); ctx.closePath();
       const grad = ctx.createLinearGradient(0, padT, 0, padT + h);
-      grad.addColorStop(0, opts.color + "3c");
+      grad.addColorStop(0, opts.color + "44");
       grad.addColorStop(1, opts.color + "00");
       ctx.fillStyle = grad;
       ctx.fill();
@@ -853,28 +1750,33 @@
         ctx.quadraticCurveTo(pts[i - 1].x, pts[i - 1].y, xc, yc);
       }
       ctx.lineTo(last.x, last.y);
-      ctx.strokeStyle = opts.color; ctx.lineWidth = 2.25;
-      ctx.shadowColor = opts.color; ctx.shadowBlur = 7;
-      ctx.stroke(); ctx.shadowBlur = 0;
+      ctx.strokeStyle = opts.color;
+      ctx.lineWidth = 2.3;
+      ctx.shadowColor = opts.color;
+      ctx.shadowBlur = 8;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
 
-      // End live marker
-      ctx.beginPath(); ctx.arc(last.x, last.y, 3.5, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff"; ctx.fill();
+      // Live end pulse dot
+      ctx.beginPath(); ctx.arc(last.x, last.y, 3.6, 0, Math.PI * 2);
+      ctx.fillStyle = dotStroke; ctx.fill();
       ctx.strokeStyle = opts.color; ctx.lineWidth = 2; ctx.stroke();
 
-      // Interactive hover vertical crosshair & active point ring
+      // Interactive hover vertical crosshair & active point halo
       const hIdx = hoveredIndex[canvasId];
       if (hIdx !== undefined && pts[hIdx]) {
         const hp = pts[hIdx];
         ctx.save();
-        ctx.strokeStyle = "rgba(248, 250, 252, 0.35)";
+        ctx.strokeStyle = crossCol;
         ctx.lineWidth = 1;
         ctx.setLineDash([3, 3]);
         ctx.beginPath(); ctx.moveTo(hp.x, padT); ctx.lineTo(hp.x, padT + h); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.beginPath(); ctx.arc(hp.x, hp.y, 5, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(hp.x, hp.y, 7, 0, Math.PI * 2);
+        ctx.fillStyle = opts.color + "35"; ctx.fill();
+        ctx.beginPath(); ctx.arc(hp.x, hp.y, 4.5, 0, Math.PI * 2);
         ctx.fillStyle = opts.color; ctx.fill();
-        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.strokeStyle = dotStroke; ctx.lineWidth = 2; ctx.stroke();
         ctx.restore();
       }
     }
@@ -882,50 +1784,82 @@
     function drawHeatmap(buckets) {
       const canvas = document.getElementById("chart-heatmap");
       if (!canvas) return;
+      const cssW = canvas.clientWidth;
+      const cssH = canvas.clientHeight || 150;
+      if (!cssW || cssW < 20) return;
+
       const dpr = window.devicePixelRatio || 1;
-      const cssW = canvas.clientWidth || 440;
-      const cssH = 132;
       canvas.width = Math.floor(cssW * dpr);
       canvas.height = Math.floor(cssH * dpr);
       const ctx = canvas.getContext("2d");
       ctx.scale(dpr, dpr);
 
+      const textCol = cssVar("--chart-text", "#64748b");
       if (!buckets || !buckets.length) {
-        ctx.fillStyle = "#64748b"; ctx.font = "12px sans-serif";
-        ctx.fillText("Collecting 24-hour player samples...", 16, 66);
+        ctx.fillStyle = textCol; ctx.font = "12px sans-serif";
+        ctx.fillText("Collecting 24-hour player samples...", 16, cssH / 2);
         return;
       }
 
-      const padL = 28, padR = 8, padT = 10, padB = 22;
+      const padL = 30, padR = 10, padT = 16, padB = 24;
       const w = cssW - padL - padR, h = cssH - padT - padB;
       const maxP = Math.max(10, ...buckets.map(b => b.peak_players || 0));
-      const barW = Math.max(4, (w / buckets.length) - 3);
+      let peakIdx = 0;
+      buckets.forEach((b, idx) => { if ((b.peak_players || 0) >= (buckets[peakIdx].peak_players || 0)) peakIdx = idx; });
+
+      const barW = Math.max(4, (w / buckets.length) - 4);
       const pts = [];
 
-      ctx.fillStyle = "#64748b"; ctx.font = "9.5px ui-monospace, monospace";
+      ctx.fillStyle = textCol;
+      ctx.font = "9.5px ui-monospace, monospace";
       ctx.fillText(String(maxP), 2, padT + 8);
-      ctx.fillText("0", 10, padT + h);
+      ctx.fillText("0", 12, padT + h);
 
       buckets.forEach((b, i) => {
         const x = padL + i * (w / buckets.length);
         const frac = (b.peak_players || 0) / maxP;
-        const bh = Math.max(2, frac * h);
+        const bh = Math.max(3, frac * h);
         const y = padT + h - bh;
         const isHov = hoveredIndex["chart-heatmap"] === i;
-        ctx.fillStyle = b.peak_players === 0
-          ? "rgba(148,163,184,0.12)"
-          : isHov ? "#38bdf8" : (frac > 0.75 ? "#f59e0b" : frac > 0.4 ? "#10b981" : "#3b82f6");
+        const isPeak = i === peakIdx && (b.peak_players || 0) > 0;
+        const isCur = i === buckets.length - 1;
+
+        if (b.peak_players === 0) {
+          ctx.fillStyle = "rgba(148, 163, 184, 0.14)";
+        } else if (isHov) {
+          ctx.fillStyle = "#38bdf8";
+        } else {
+          const topCol = isPeak ? "#fbbf24" : frac > 0.72 ? "#f59e0b" : frac > 0.38 ? "#10b981" : "#3b82f6";
+          const botCol = isPeak ? "rgba(245, 158, 11, 0.25)" : frac > 0.72 ? "rgba(245, 158, 11, 0.2)" : frac > 0.38 ? "rgba(16, 185, 129, 0.2)" : "rgba(59, 130, 246, 0.2)";
+          const g = ctx.createLinearGradient(0, y, 0, padT + h);
+          g.addColorStop(0, topCol);
+          g.addColorStop(1, botCol);
+          ctx.fillStyle = g;
+        }
+
         ctx.beginPath();
-        ctx.roundRect ? ctx.roundRect(x, y, barW, bh, 3) : ctx.fillRect(x, y, barW, bh);
+        if (ctx.roundRect) ctx.roundRect(x, y, barW, bh, 4);
+        else ctx.rect(x, y, barW, bh);
         ctx.fill();
 
-        if (i % 4 === 0 || i === buckets.length - 1) {
-          ctx.fillStyle = "#64748b"; ctx.font = "9px ui-monospace, monospace";
-          ctx.fillText(b.hour.slice(0, 2) + "h", x, cssH - 6);
+        if (isPeak) {
+          ctx.fillStyle = "#fbbf24";
+          ctx.font = "bold 9px ui-monospace, monospace";
+          ctx.fillText("★", x + barW / 2 - 4, Math.max(10, y - 4));
+        } else if (isCur) {
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        if (i % 4 === 0 || isCur) {
+          ctx.fillStyle = isCur ? "#38bdf8" : textCol;
+          ctx.font = "9px ui-monospace, monospace";
+          ctx.fillText(b.hour.slice(0, 2) + "h", x, cssH - 7);
         }
         pts.push({
           x: x + barW / 2, y,
-          timeLabel: `Hour ${b.hour}`,
+          timeLabel: `Hour ${b.hour}${isCur ? " (Current)" : isPeak ? " (Peak Hour)" : ""}`,
           label: `Peak ${b.peak_players} • Avg ${b.avg_players} (${b.samples} samples)`
         });
       });
@@ -935,7 +1869,7 @@
     }
 
     // ------------------------------------------------------------------
-    // Overview & Intelligence Panel Rendering
+    // Overview, Intelligence Hub & Analytics SLA Table
     // ------------------------------------------------------------------
     function renderOverview(net, servers) {
       const total = net.online ? (net.players_online || 0) : 0;
@@ -949,7 +1883,7 @@
       const denom = Math.max(1, segs.reduce((a, b) => a + b.count, 0));
 
       document.getElementById("distLegend").innerHTML = segs.map(g =>
-        `<span style="color:${g.color};"><i class="swatch" style="background:${g.color};"></i>${escapeHtml(g.label)}: ${g.count}</span>`
+        `<span class="dist-pill" style="color:${g.color};"><i class="swatch" style="background:${g.color};"></i>${escapeHtml(g.label)}: ${g.count}</span>`
       ).join("");
       document.getElementById("distTrack").innerHTML = segs.map(g =>
         `<div class="dist-seg" style="width:${(g.count / denom) * 100}%; background:${g.color};"></div>`
@@ -960,7 +1894,7 @@
       const maxNet = Math.max(20, ...nh.map(p => p.players || 0)) + 5;
       const maxLat = Math.max(100, ...nh.map(p => p.latency_ms || 0)) * 1.1;
       drawSmoothGraph("chart-network", nh, {
-        color: "#10b981", minVal: 0, maxVal: maxNet, height: 84,
+        color: "#10b981", minVal: 0, maxVal: maxNet, height: 96,
         valueFn: p => p.players || 0,
         secondaryFn: showNetLatency ? (p => (p.latency_ms || 0) / maxLat) : null,
         secondaryLineColor: showNetLatency ? "#38bdf8" : null,
@@ -984,6 +1918,8 @@
       dBadge.textContent = String(diags.length);
 
       document.getElementById("clearAlertsBtn").style.display = activeIntel === "alerts" && alerts.length ? "inline-flex" : "none";
+      const showExport = (activeIntel === "alerts" && alerts.length) || (activeIntel === "audit" && audit.length);
+      document.getElementById("exportIntelBtn").style.display = showExport ? "inline-flex" : "none";
 
       if (activeIntel === "heatmap") {
         drawHeatmap(latestData.heatmap || []);
@@ -994,36 +1930,84 @@
       if (activeIntel === "alerts") {
         feed.innerHTML = alerts.length ? alerts.map(a => `
           <div class="intel-item ${escapeHtml(a.level)}">
-            <div><strong>${escapeHtml(a.title)}</strong><div style="color:var(--muted); font-size:11px;">${escapeHtml(a.message)}</div></div>
+            <div><strong>${escapeHtml(a.title)}</strong><div style="color:var(--muted); font-size:11px; margin-top:2px;">${escapeHtml(a.message)}</div></div>
             <span class="intel-time">${escapeHtml(a.time)}</span>
-          </div>`).join("") : `<div class="empty-hint">All systems nominal — no active alerts. Configure a Discord Webhook in ⚙ Settings for instant phone alerts.</div>`;
+          </div>`).join("") : `<div class="empty-hint">All systems nominal — no active alerts.<br>Configure a Discord Webhook in Settings for instant alerts.</div>`;
       } else if (activeIntel === "diagnostics") {
         feed.innerHTML = diags.length ? diags.map(d => `
           <div class="intel-item ${escapeHtml(d.level)}">
-            <div><strong>${escapeHtml(d.title)}</strong><div style="color:var(--muted); font-size:11px;">${escapeHtml(d.message)}</div></div>
+            <div><strong>${escapeHtml(d.title)}</strong><div style="color:var(--muted); font-size:11px; margin-top:2px;">${escapeHtml(d.message)}</div></div>
             <span class="intel-time">${escapeHtml(d.time)}</span>
           </div>`).join("") : `<div class="empty-hint">No crashes, Watchdog freezes, lag spikes, or anti-cheat anomalies detected.</div>`;
       } else if (activeIntel === "activity") {
         feed.innerHTML = act.length ? act.map(a => {
           const cls = a.type === "join" ? "success" : a.type === "leave" ? "warn" : "purple";
-          const icon = a.type === "join" ? "🟢" : a.type === "leave" ? "🟠" : "🔀";
+          const tag = a.type === "join" ? "JOIN" : a.type === "leave" ? "LEAVE" : "SWITCH";
           return `
             <div class="intel-item ${cls}">
-              <div>${icon} <strong>${escapeHtml(a.player)}</strong> <span style="color:var(--muted);">${escapeHtml(a.detail)}</span></div>
+              <div><span class="mode-badge" style="margin-right:6px;">${tag}</span><strong>${escapeHtml(a.player)}</strong> <span style="color:var(--muted);">${escapeHtml(a.detail)}</span></div>
               <span class="intel-time">${escapeHtml(a.time)}</span>
             </div>`;
         }).join("") : `<div class="empty-hint">Waiting for live join/leave/switch events from console streams...</div>`;
       } else if (activeIntel === "audit") {
         feed.innerHTML = audit.length ? audit.map(a => `
           <div class="intel-item purple">
-            <div><strong>${escapeHtml(a.actor)}</strong> <span style="color:var(--cyan);">[${escapeHtml(a.server)}]</span> <code style="color:#fde68a;">${escapeHtml(a.command)}</code></div>
+            <div><strong>${escapeHtml(a.actor)}</strong> <span style="color:var(--cyan);">[${escapeHtml(a.server)}]</span> <code style="color:var(--gold);">${escapeHtml(a.command)}</code></div>
             <span class="intel-time">${escapeHtml(a.time)}</span>
           </div>`).join("") : `<div class="empty-hint">No admin/staff commands audited yet.</div>`;
       }
     }
 
+    function exportIntel() {
+      if (!latestData) return;
+      const stream = activeIntel === "audit" ? "audit" : "alerts";
+      if (demoMode) {
+        const txt = stream === "audit"
+          ? (latestData.audit || []).map(a => `[${a.time}] [${a.server}] ${a.actor}: ${a.command}`).join("\n")
+          : (latestData.alerts || []).map(a => `[${a.time}] [${(a.level || "info").toUpperCase()}] ${a.title} — ${a.message}`).join("\n");
+        const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `wpc-demo-${stream}.txt`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        showToast(`Exported ${stream} log (.txt)`, "success");
+        return;
+      }
+      window.location.href = `/api/export?stream=${encodeURIComponent(stream)}`;
+      showToast(`Downloading ${stream} export...`, "info");
+    }
+
+    function renderSlaTable(servers) {
+      const body = document.getElementById("slaTableBody");
+      if (!body) return;
+      body.innerHTML = servers.map(s => {
+        const isMc = s.mode === "mc_ping";
+        const st = s.state || "unknown";
+        const stCls = st === "running" ? "running" : (st === "offline" || st === "error") ? "offline" : "starting";
+        const peakCol = isMc
+          ? `${s.summary?.max_players ?? s.session_peak ?? s.players_online ?? 0} players`
+          : `${s.summary?.max_cpu ?? s.cpu ?? 0}% CPU`;
+        const avgCol = isMc
+          ? `${s.summary?.avg_latency_ms ?? s.latency_ms ?? "--"} ms`
+          : `${s.ram_mb != null ? (s.ram_mb / 1024).toFixed(2) + " GB" : "--"}`;
+        const tpsCol = s.tps && s.tps.m1 != null ? `${s.tps.m1.toFixed(1)} TPS` : "--";
+        return `
+          <tr>
+            <td><strong>${escapeHtml(s.label)}</strong></td>
+            <td><span class="mode-badge">${isMc ? "TCP SLP" : "PTERO WS"}</span></td>
+            <td><span class="pill ${stCls}">${escapeHtml(st)}</span></td>
+            <td><strong>${s.uptime_pct ?? 100}%</strong></td>
+            <td>${escapeHtml(peakCol)}</td>
+            <td>${escapeHtml(avgCol)}</td>
+            <td>${escapeHtml(tpsCol)}</td>
+            <td>${s.lag_spikes ?? 0}</td>
+          </tr>`;
+      }).join("");
+    }
+
     // ------------------------------------------------------------------
-    // Zero-Flicker Reconciled Server Cards + Drag-and-Drop Reorder
+    // Zero-Flicker Reconciled Server Cards + Filter + Drag-and-Drop Reorder
     // ------------------------------------------------------------------
     function sortServersByUserOrder(servers) {
       if (!cardOrder.length) return servers;
@@ -1034,6 +2018,35 @@
     function setCardChartMode(key, mode) {
       cardChartMode[key] = mode;
       if (latestData) renderServers(latestData.servers || []);
+    }
+
+    function setFleetFilter(mode) {
+      fleetFilter = mode;
+      document.querySelectorAll("#fleetFilterTabs .tab").forEach(b => b.classList.toggle("active", b.dataset.ff === mode));
+      applyFleetFilter();
+    }
+
+    function applyFleetFilter() {
+      const q = (document.getElementById("fleetSearch")?.value || "").trim().toLowerCase();
+      document.querySelectorAll("#serverGrid .card").forEach(card => {
+        const mode = card.dataset.mode || "";
+        const state = card.dataset.state || "";
+        const label = (card.dataset.label || "").toLowerCase();
+        let show = true;
+        if (fleetFilter === "online" && state !== "running") show = false;
+        else if (fleetFilter === "pterodactyl" && mode !== "pterodactyl") show = false;
+        else if (fleetFilter === "mc_ping" && mode !== "mc_ping") show = false;
+        if (q && !label.includes(q) && !(card.dataset.key || "").toLowerCase().includes(q)) show = false;
+        card.classList.toggle("filtered-out", !show);
+      });
+    }
+
+    function resetCardOrder() {
+      cardOrder = [];
+      localStorage.removeItem("wpc_card_order");
+      document.getElementById("resetOrderBtn").style.display = "none";
+      if (latestData) renderServers(latestData.servers || []);
+      showToast("Server layout order reset", "info");
     }
 
     function bindDragEvents(cardEl, key) {
@@ -1063,6 +2076,7 @@
         keys.splice(to, 0, keys.splice(from, 1)[0]);
         cardOrder = keys;
         localStorage.setItem("wpc_card_order", JSON.stringify(cardOrder));
+        document.getElementById("resetOrderBtn").style.display = "inline-flex";
         renderServers(latestData.servers);
         showToast("Server layout order saved", "info");
       });
@@ -1098,13 +2112,13 @@
           <div class="card-head">
             <div class="card-head-left">
               <span class="drag-handle" title="Drag to reorder">⋮⋮</span>
-              <div>
-                <div class="card-title"><span data-f="label"></span></div>
+              <div style="min-width:0;">
+                <div class="card-title"><span data-f="label"></span><span class="mode-badge">TCP SLP</span></div>
                 <div class="card-sub" data-f="sub"></div>
               </div>
             </div>
             <div class="card-head-right">
-              <span class="pill running" data-f="pill"><span class="live-dot" style="background:currentColor;"></span><span data-f="pillText">Online</span></span>
+              <span class="pill running" data-f="pill"><span class="live-dot" style="background:currentColor; width:6px; height:6px;"></span><span data-f="pillText">Online</span></span>
             </div>
           </div>
           <div class="stat-row">
@@ -1145,15 +2159,16 @@
           <div class="card-head">
             <div class="card-head-left">
               <span class="drag-handle" title="Drag to reorder">⋮⋮</span>
-              <div>
-                <div class="card-title"><span data-f="label"></span><span class="pill tps-good" data-f="tpsPill" style="display:none;"></span></div>
+              <div style="min-width:0;">
+                <div class="card-title"><span data-f="label"></span><span class="mode-badge">PTERO WS</span><span class="pill tps-good" data-f="tpsPill" style="display:none;"></span></div>
                 <div class="card-sub" data-f="sub"></div>
               </div>
             </div>
             <div class="card-head-right">
+              <button class="btn sm" onclick="openNodeConsole('${s.key}')" title="Open Live Console Stream">&gt;_ Console</button>
               <button class="btn sm inline-admin" style="display:none;" onclick="quickCmd('${s.key}','tps')" title="Check TPS">TPS</button>
               <button class="btn sm warn-btn inline-admin" style="display:none;" onclick="requestPowerFor('${s.key}','restart')" title="Restart Server">↻</button>
-              <span class="pill running" data-f="pill"><span class="live-dot" style="background:currentColor;"></span><span data-f="pillText">running</span></span>
+              <span class="pill running" data-f="pill"><span class="live-dot" style="background:currentColor; width:6px; height:6px;"></span><span data-f="pillText">running</span></span>
             </div>
           </div>
           <div class="stat-row">
@@ -1181,7 +2196,7 @@
               <div class="s-sub" data-f="uptimePct">100%</div>
             </div>
           </div>
-          <div data-f="wsNotice" style="display:none; font-size:11.5px; padding:7px 10px; border-radius:8px; background:rgba(245,158,11,0.10); border:1px solid rgba(245,158,11,0.3); color:#fcd34d;"></div>
+          <div data-f="wsNotice" class="ws-notice"></div>
           <div class="chart-wrap">
             <div class="chart-legend">
               <span data-f="chartTitle">CPU % &amp; RAM %</span>
@@ -1193,6 +2208,10 @@
               </div>
             </div>
             <canvas id="chart-${s.key}" class="srv-chart"></canvas>
+          </div>
+          <div class="card-foot-strip">
+            <span data-f="netIo">↓0M ↑0M</span>
+            <span data-f="footMeta">WS Live</span>
           </div>`;
       }
 
@@ -1206,10 +2225,12 @@
       const el = ensureCardSkeleton(grid, s);
       const q = (f) => el.querySelector(`[data-f="${f}"]`);
       el.style.setProperty("--accent", s.accent || (s.mode === "mc_ping" ? "#f59e0b" : "#38bdf8"));
+      el.dataset.state = s.state || "offline";
+      el.dataset.label = s.label || s.key;
 
       if (!s.configured) {
         q("label").textContent = s.label;
-        q("msg").textContent = s.message || "Configure in ⚙ Settings.";
+        q("msg").textContent = s.message || "Configure in Settings.";
         return;
       }
 
@@ -1238,7 +2259,7 @@
         const maxP = Math.max(10, ...hist.map(p => p.players ?? 0)) + 4;
         const maxL = Math.max(100, ...hist.map(p => p.latency_ms ?? 0)) * 1.1;
         drawSmoothGraph(`chart-${s.key}`, hist, {
-          color: s.accent || "#f59e0b", minVal: 0, maxVal: maxP,
+          color: s.accent || "#f59e0b", minVal: 0, maxVal: maxP, height: 108,
           valueFn: p => p.players ?? 0,
           secondaryFn: showLat ? (p => (p.latency_ms ?? 0) / maxL) : null,
           secondaryLineColor: showLat ? "#38bdf8" : null,
@@ -1267,7 +2288,12 @@
 
         const wsLbl = s.ws_status === "connected" ? "WS Live" : (s.ws_status || "WS");
         const lagStr = s.lag_spikes ? ` • ${s.lag_spikes} lag` : "";
-        q("sub").textContent = `${wsLbl} • ↓${fmtBytesMB(s.rx_mb)} ↑${fmtBytesMB(s.tx_mb)}${upStr ? " • " + upStr : ""}${lagStr}`;
+        const fb = s.tcp_fallback;
+        if (s.cpu == null && fb && fb.online) {
+          q("sub").textContent = `Direct TCP • ${fb.players_online}/${fb.players_max} • ${fb.latency_ms}ms • WS backing off`;
+        } else {
+          q("sub").textContent = `${wsLbl}${upStr ? " • " + upStr : ""}${lagStr}`;
+        }
         const pill = q("pill");
         pill.className = `pill ${s.state || "starting"}`;
         q("pillText").textContent = s.state || "starting";
@@ -1293,15 +2319,25 @@
         q("uptime").textContent = fmtUptime(s.uptime_sec);
         q("uptimePct").textContent = `${s.uptime_pct ?? 100}% (${activeRange.toUpperCase()})`;
         q("pts").textContent = `${hist.length} pts`;
+        q("netIo").textContent = `Net I/O: ↓${fmtBytesMB(s.rx_mb)} ↑${fmtBytesMB(s.tx_mb)}`;
+        const peakCpu = s.summary?.max_cpu != null ? `Peak CPU: ${s.summary.max_cpu}%` : `Lag Spikes: ${s.lag_spikes ?? 0}`;
+        q("footMeta").textContent = peakCpu;
 
         const notice = q("wsNotice");
         if (s.ws_error && s.ws_status !== "connected") {
-          const fb = s.tcp_fallback;
-          const fbStr = fb && fb.online
-            ? ` • Direct TCP Online (${fb.players_online}/${fb.players_max}, ${fb.latency_ms}ms)`
-            : "";
-          notice.textContent = `⚠ ${s.ws_error}${fbStr}`;
-          notice.style.display = "block";
+          if (fb && fb.online) {
+            notice.innerHTML = `
+              <span class="ws-notice-tcp">
+                <span class="live-dot" style="width:7px; height:7px;"></span>
+                <span>Direct TCP Online</span>
+                <strong>${fb.players_online}/${fb.players_max} players</strong>
+                <span class="mode-badge" style="color:var(--cyan);">${fb.latency_ms} ms</span>
+              </span>
+              <span class="ws-notice-warn">${escapeHtml(s.ws_error)}</span>`;
+          } else {
+            notice.innerHTML = `<span class="ws-notice-warn">⚠ ${escapeHtml(s.ws_error)}</span>`;
+          }
+          notice.style.display = "flex";
         } else {
           notice.style.display = "none";
         }
@@ -1316,7 +2352,7 @@
           q("chartTitle").textContent = "RAM Usage (GB)";
           const maxR = Math.max((s.ram_limit_mb || 4096) / 1024, ...hist.map(p => (p.ram_mb || 0) / 1024)) * 1.05;
           drawSmoothGraph(`chart-${s.key}`, hist, {
-            color: "#38bdf8", minVal: 0, maxVal: maxR, unit: "G",
+            color: "#38bdf8", minVal: 0, maxVal: maxR, unit: "G", height: 108,
             valueFn: p => (p.ram_mb || 0) / 1024,
             tooltipFn: p => `RAM ${((p.ram_mb || 0) / 1024).toFixed(2)} GB • CPU ${p.cpu ?? 0}%`
           });
@@ -1324,7 +2360,7 @@
           q("chartTitle").textContent = cm === "cpu" ? "CPU % (curve)" : "CPU % (curve) & RAM % (area)";
           const maxC = Math.max(s.cpu_limit || 100, ...hist.map(p => p.cpu ?? 0)) * 1.05;
           drawSmoothGraph(`chart-${s.key}`, hist, {
-            color: s.accent || "#38bdf8", minVal: 0, maxVal: maxC, unit: "%",
+            color: s.accent || "#38bdf8", minVal: 0, maxVal: maxC, unit: "%", height: 108,
             valueFn: p => p.cpu ?? 0,
             secondaryFn: cm === "both" ? (p => s.ram_limit_mb ? (p.ram_mb / s.ram_limit_mb) : 0) : null,
             tooltipFn: p => `CPU ${p.cpu ?? 0}% • RAM ${((p.ram_mb || 0) / 1024).toFixed(2)} GB`
@@ -1341,13 +2377,32 @@
       ordered.forEach(s => {
         updateSingleCard(s);
         const card = document.getElementById(`card-${s.key}`);
-        if (card) grid.appendChild(card); // Preserves order without destroying DOM!
+        if (card) grid.appendChild(card);
       });
+
+      const onlineCount = servers.filter(s => s.state === "running").length;
+      const totalCount = servers.length;
+      document.getElementById("navFleetBadge").textContent = `${onlineCount}/${totalCount}`;
+      document.getElementById("fleetSummaryBadge").textContent = `${onlineCount} / ${totalCount} online`;
+      document.getElementById("fleetAggregateMeta").textContent = `${servers.filter(s => s.mode === "pterodactyl").length} Pterodactyl WS • ${servers.filter(s => s.mode === "mc_ping").length} Direct TCP`;
+      document.getElementById("resetOrderBtn").style.display = cardOrder.length ? "inline-flex" : "none";
+      applyFleetFilter();
     }
 
     // ------------------------------------------------------------------
-    // Dynamic Multi-Tab Real-Time Terminal
+    // Dynamic Multi-Tab Real-Time Terminal + Safe Syntax Highlighting
     // ------------------------------------------------------------------
+    function highlightLogText(rawText) {
+      let html = escapeHtml(rawText);
+      html = html.replace(/\[INFO\]:?/g, '<span class="hl-info">[INFO]</span>');
+      html = html.replace(/\[WARN(?:ING)?\]:?/g, '<span class="hl-warn">[WARN]</span>');
+      html = html.replace(/\[(?:ERROR|SEVERE|FATAL)\]:?/g, '<span class="hl-err">$&</span>');
+      html = html.replace(/ANTICHEAT/g, '<span class="hl-ac">ANTICHEAT</span>');
+      html = html.replace(/Can&#39;t keep up!|Can't keep up!/g, '<span class="hl-warn">$&</span>');
+      html = html.replace(/\[(ADMIN|VIP|MEMBER|STAFF|MOD|OWNER)\]/g, '<span class="hl-rank">[$1]</span>');
+      return html;
+    }
+
     function syncStreamTabsAndTargets(servers) {
       const pteroServers = servers.filter(s => s.mode === "pterodactyl");
       const tabsEl = document.getElementById("streamTabs");
@@ -1358,8 +2413,8 @@
       if (tabsEl.dataset.sig !== sig) {
         tabsEl.dataset.sig = sig;
         if (!desired.some(d => d.id === activeStream)) activeStream = "chat";
-        tabsEl.innerHTML = desired.map(d =>
-          `<button class="tab${d.id === activeStream ? " active" : ""}" data-stream="${escapeHtml(d.id)}" onclick="setStream('${escapeHtml(d.id)}')">${escapeHtml(d.label)}</button>`
+        tabsEl.innerHTML = desired.map((d, idx) =>
+          `<button class="tab${d.id === activeStream ? " active" : ""}" data-stream="${escapeHtml(d.id)}" onclick="setStream('${escapeHtml(d.id)}')">${escapeHtml(d.label)} <span class="kbd" style="font-size:9px; padding:0 4px;">${idx + 1}</span></button>`
         ).join("");
       }
 
@@ -1383,15 +2438,38 @@
       return [];
     }
 
+    function updateJumpLiveVisibility() {
+      const feed = document.getElementById("chatFeed");
+      const btn = document.getElementById("jumpLiveBtn");
+      if (!feed || !btn) return;
+      const nearBottom = (feed.scrollHeight - feed.scrollTop - feed.clientHeight) < 36;
+      btn.classList.toggle("show", !nearBottom && feed.scrollHeight > feed.clientHeight + 20);
+    }
+
+    function jumpToLive() {
+      const feed = document.getElementById("chatFeed");
+      document.getElementById("autoScroll").checked = true;
+      feed.scrollTop = feed.scrollHeight;
+      updateJumpLiveVisibility();
+    }
+
     function renderTerminal() {
       if (!latestData) return;
       const wsMap = latestData.ws_status || {};
       const wsKey = activeStream.startsWith("console:") ? activeStream.slice(8) : (Object.keys(wsMap).find(k => k === "survival") || Object.keys(wsMap)[0]);
       const ws = wsMap[wsKey] || "disconnected";
       const badge = document.getElementById("wsBadge");
-      if (ws === "connected") { badge.className = "pill running"; badge.textContent = "● Live WS"; }
-      else if (ws === "connecting" || ws === "reconnecting") { badge.className = "pill starting"; badge.textContent = `● ${ws}`; }
-      else { badge.className = "pill offline"; badge.textContent = ws.slice(0, 20); }
+      const navDot = document.getElementById("navWsDot");
+      if (ws === "connected") {
+        badge.className = "pill running"; badge.textContent = "● Live WS";
+        if (navDot) navDot.className = "live-dot";
+      } else if (ws === "connecting" || ws === "reconnecting") {
+        badge.className = "pill starting"; badge.textContent = `● ${ws}`;
+        if (navDot) navDot.className = "live-dot warn";
+      } else {
+        badge.className = "pill offline"; badge.textContent = ws.slice(0, 20);
+        if (navDot) navDot.className = "live-dot offline";
+      }
 
       const feed = document.getElementById("chatFeed");
       const query = document.getElementById("chatSearch").value.trim();
@@ -1419,7 +2497,8 @@
 
       document.getElementById("streamMeta").textContent = `${filtered.length} / ${lines.length} lines`;
       if (!filtered.length) {
-        feed.innerHTML = `<div style="color:var(--muted);">No matching lines captured yet...</div>`;
+        feed.innerHTML = `<div style="color:#64748b;">No matching lines captured yet...</div>`;
+        updateJumpLiveVisibility();
         return;
       }
 
@@ -1429,10 +2508,11 @@
         const sev = l.severity && l.severity !== "info" ? ` sev-${l.severity}` : "";
         const isProxy = (l.server_key || "") === "proxy";
         const srvTag = (l.server_key || l.server || "SRV").toUpperCase();
-        return `<div class="chat-line${sev}${isFlagged ? " flagged" : ""}"><span class="chat-time">[${escapeHtml(l.time)}]</span><span class="chat-srv${isProxy ? " proxy" : ""}">${escapeHtml(srvTag)}</span>${escapeHtml(l.text)}</div>`;
+        return `<div class="chat-line${sev}${isFlagged ? " flagged" : ""}"><span class="chat-time">[${escapeHtml(l.time)}]</span><span class="chat-srv${isProxy ? " proxy" : ""}">${escapeHtml(srvTag)}</span>${highlightLogText(l.text)}</div>`;
       }).join("");
 
       if (document.getElementById("autoScroll").checked) feed.scrollTop = feed.scrollHeight;
+      updateJumpLiveVisibility();
     }
 
     function copyTerminal() {
@@ -1467,12 +2547,17 @@
     function toggleCmdInput() {
       const unlocked = document.getElementById("unlockCmd").checked;
       document.getElementById("cmdDeck").classList.toggle("armed", unlocked);
+      document.getElementById("armSwitchTxt").textContent = unlocked ? "ARMED" : "SAFE LOCKED";
+      const sPill = document.getElementById("sidebarArmPill");
+      sPill.classList.toggle("armed", unlocked);
+      document.getElementById("sidebarArmText").textContent = unlocked ? "ADMIN ARMED" : "SAFE LOCKED";
+
       ["cmdTarget", "cmdInput", "cmdBtn", "startBtn", "restartBtn", "stopBtn"].forEach(id => {
         document.getElementById(id).disabled = !unlocked;
       });
       document.querySelectorAll(".macro-btn").forEach(b => b.disabled = !unlocked);
       document.querySelectorAll(".inline-admin").forEach(b => b.style.display = unlocked ? "inline-flex" : "none");
-      showToast(unlocked ? (demoMode ? "Sandbox Admin Actions UNLOCKED — try running tps, list, or say!" : "Admin Actions UNLOCKED — use responsibly") : "Admin Actions locked", unlocked ? "warn" : "info");
+      showToast(unlocked ? (demoMode ? "Sandbox Admin Actions ARMED — try running tps, list, or say!" : "Admin Actions ARMED — use responsibly") : "Admin Actions locked", unlocked ? "warn" : "info");
     }
 
     async function quickCmd(serverKey, cmd) {
@@ -1638,39 +2723,92 @@
       };
     }
 
+    function updateHeroStrip(net) {
+      const online = net.online ? (net.players_online || 0) : 0;
+      const maxP = net.players_max || 100;
+      const capPct = net.online && maxP > 0 ? Math.min(100, Math.round((online / maxP) * 100)) : 0;
+
+      document.getElementById("netPlayers").textContent = net.online ? `${online} / ${maxP}` : "OFFLINE";
+      document.getElementById("netPlayers").style.color = net.online ? "var(--green)" : "var(--red)";
+      document.getElementById("netCapFill").style.width = capPct + "%";
+      const sampleStr = (net.sample_players && net.sample_players.length)
+        ? ` • ${net.sample_players.slice(0, 3).join(", ")}`
+        : "";
+      document.getElementById("netMotdSub").textContent = `${net.version || "direct tcp"}${sampleStr}`;
+
+      const peak = net.all_time_peak ?? 81;
+      const peakPct = peak > 0 ? Math.min(100, Math.round((online / peak) * 100)) : 0;
+      document.getElementById("netPeak").textContent = peak;
+      document.getElementById("peakPctFill").style.width = peakPct + "%";
+      document.getElementById("netPeakAt").textContent = `${peakPct}% of record • ${net.all_time_peak_at || "record"}`;
+      document.getElementById("newRecordBadge").classList.toggle("show", net.online && online > 0 && online >= peak);
+
+      const lat = net.latency_ms;
+      document.getElementById("netPing").textContent = lat != null ? `${lat} ms` : "-- ms";
+      document.getElementById("netAvgPing").textContent = net.summary?.avg_latency_ms ? `avg ${net.summary.avg_latency_ms} ms` : (demoMode ? "live public ping" : "0s cache");
+      const bars = document.querySelectorAll("#sigBars .sig-bar");
+      const activeBars = lat == null ? 0 : lat < 60 ? 4 : lat < 110 ? 3 : lat < 180 ? 2 : 1;
+      const barCol = activeBars >= 4 ? "var(--green)" : activeBars === 3 ? "var(--cyan)" : activeBars === 2 ? "var(--gold)" : "var(--red)";
+      bars.forEach((b, i) => {
+        b.style.background = i < activeBars ? barCol : "rgba(148, 163, 184, 0.18)";
+      });
+
+      const up = net.uptime_pct ?? 100;
+      document.getElementById("netUptime").textContent = `${up}%`;
+      const slaPill = document.getElementById("slaTierPill");
+      slaPill.textContent = up >= 99.5 ? "99.9% SLA" : up >= 95 ? "GOOD" : "DEGRADED";
+      slaPill.className = `pill ${up >= 99.5 ? "running" : up >= 95 ? "starting" : "offline"}`;
+
+      const hs = latestData.health_score ?? 100;
+      const hsCol = hs >= 85 ? "var(--green)" : hs >= 60 ? "var(--gold)" : "var(--red)";
+      document.getElementById("healthScore").textContent = String(hs);
+      document.getElementById("healthScore").style.color = hsCol;
+      document.getElementById("healthWord").textContent = hs >= 85 ? "Nominal" : hs >= 60 ? "Degraded" : "Attention";
+      document.getElementById("healthWord").style.color = hsCol;
+      document.getElementById("healthSub").textContent = hs >= 85 ? "all systems nominal" : hs >= 60 ? "partial degradation" : "check alerts!";
+      document.getElementById("sidebarHealthLbl").textContent = `${hs}% Health`;
+
+      const arc = document.getElementById("healthRingArc");
+      if (arc) {
+        const circ = 138.23; // 2 * pi * 22
+        arc.style.strokeDashoffset = String(circ * (1 - Math.max(0, Math.min(100, hs)) / 100));
+        arc.style.stroke = hsCol;
+      }
+    }
+
     function renderDashboardPayload(data, manual = false) {
       latestData = data;
       const net = latestData.network || {};
       const netName = net.name || "Clasher Network";
-      document.getElementById("brandTitle").textContent = `Web Panel Control • ${netName}`;
+      document.getElementById("brandTitle").textContent = netName;
       document.getElementById("verTag").textContent = `v${latestData.version || "2.0.0"}`;
       if (net.icon) document.getElementById("netIcon").src = net.icon;
 
-      document.getElementById("netPlayers").textContent = net.online ? `${net.players_online} / ${net.players_max}` : "OFFLINE";
-      document.getElementById("netPlayers").style.color = net.online ? "var(--green)" : "var(--red)";
-      document.getElementById("netMotdSub").textContent = net.version || "direct tcp";
-      document.getElementById("netPeak").textContent = net.all_time_peak ?? 81;
-      document.getElementById("netPeakAt").textContent = net.all_time_peak_at || "record";
-      document.getElementById("netPing").textContent = net.latency_ms != null ? `${net.latency_ms} ms` : "-- ms";
-      document.getElementById("netAvgPing").textContent = net.summary?.avg_latency_ms ? `avg ${net.summary.avg_latency_ms} ms` : (demoMode ? "live public ping" : "0s cache");
-      document.getElementById("netUptime").textContent = `${net.uptime_pct ?? 100}%`;
-
-      const hs = latestData.health_score ?? 100;
-      const hsEl = document.getElementById("healthScore");
-      hsEl.textContent = String(hs);
-      hsEl.style.color = hs >= 85 ? "var(--green)" : hs >= 60 ? "var(--gold)" : "var(--red)";
-      document.getElementById("healthSub").textContent = hs >= 85 ? "all nominal" : hs >= 60 ? "degraded" : "attention!";
+      document.getElementById("netHostText").textContent = net.mc_host || "play.clashernetwork.fun";
+      const motdChip = document.getElementById("netMotdChip");
+      if (net.motd) {
+        motdChip.textContent = net.motd;
+        motdChip.style.display = "inline-block";
+      } else {
+        motdChip.style.display = "none";
+      }
 
       const streamTag = demoMode
-        ? (net.live_fetched ? "Live Clasher Ping + Sandbox" : "Interactive Sandbox")
+        ? (net.live_fetched ? "Live Ping + Sandbox" : "Interactive Sandbox")
         : (sseConnected ? "SSE Realtime" : "Sync Polling");
-      document.getElementById("netSub").textContent = `${net.mc_host || "play.clashernetwork.fun"} • ${streamTag} • ${new Date().toLocaleTimeString()}`;
-      document.title = net.online ? `🟢 ${net.players_online}/${net.players_max} • ${netName}` : `🔴 Offline • ${netName}`;
+      document.getElementById("streamModeLbl").textContent = streamTag;
+      document.getElementById("sseClientsLbl").textContent = demoMode
+        ? "GitHub Pages Demo"
+        : `${latestData.sse_clients ?? 1} SSE client${(latestData.sse_clients ?? 1) === 1 ? "" : "s"}`;
+      document.getElementById("netSub").textContent = `${streamTag} • ${new Date().toLocaleTimeString()}`;
+      document.title = net.online ? `🟢 ${net.players_online}/${net.players_max} • ${netName} • Web Panel Control` : `🔴 Offline • ${netName} • Web Panel Control`;
 
+      updateHeroStrip(net);
       syncStreamTabsAndTargets(latestData.servers || []);
       renderOverview(net, latestData.servers || []);
       renderIntelPanel();
       renderServers(latestData.servers || []);
+      renderSlaTable(latestData.servers || []);
       renderTerminal();
       if (manual) showToast(demoMode ? "Live demo synced" : "Dashboard synced", "info");
     }
@@ -1687,68 +2825,108 @@
         renderDashboardPayload(data, manual);
       } catch (e) {
         document.getElementById("sseDot").className = "live-dot offline";
+        document.getElementById("streamModeLbl").textContent = "Reconnecting...";
         document.getElementById("netSub").textContent = "Local backend unreachable — retrying...";
       }
     }
 
     // ------------------------------------------------------------------
-    // Dynamic Multi-Host Settings Modal + Test Discord Webhook
+    // Tabbed Settings Studio + Swatches + API Key Eye + Discord Test
     // ------------------------------------------------------------------
+    function setSettingsTab(tab) {
+      activeSettingsTab = tab;
+      document.querySelectorAll("#settingsTabs .tab").forEach(b => b.classList.toggle("active", b.dataset.stab === tab));
+      document.querySelectorAll("#settingsBody .settings-pane").forEach(p => p.classList.toggle("active", p.dataset.spane === tab));
+    }
+
+    function setAccentPreset(idx, color) {
+      const inp = document.getElementById(`cfg-acc-${idx}`);
+      if (inp) inp.value = color;
+    }
+
+    function toggleKeyVis(idx) {
+      const inp = document.getElementById(`cfg-key-${idx}`);
+      if (inp) inp.type = inp.type === "password" ? "text" : "password";
+    }
+
     function renderSettingsBody() {
       const body = document.getElementById("settingsBody");
       const net = editableConfig.network || {};
       const alerts = editableConfig.alerts || {};
+      const swatches = ["#38bdf8", "#10b981", "#f59e0b", "#a855f7", "#f43f5e"];
 
       const netHtml = `
-        <div class="srv-cfg">
-          <div class="srv-cfg-head"><h3>🌐 Network Overview</h3></div>
-          <div class="field"><label>Network Name</label><input type="text" id="cfg-net-name" value="${escapeHtml(net.name || '')}" /></div>
-          <div class="field"><label>Main Server Host (TCP SLP)</label><input type="text" id="cfg-net-host" value="${escapeHtml(net.mc_host || '')}" /></div>
-          <div class="field"><label>Main Port</label><input type="number" id="cfg-net-port" value="${net.mc_port ?? 25565}" /></div>
+        <div class="settings-pane${activeSettingsTab === "network" ? " active" : ""}" data-spane="network">
+          <div class="srv-cfg">
+            <div class="srv-cfg-head"><h3>Network Overview</h3></div>
+            <div class="field"><label>Network Name</label><input type="text" id="cfg-net-name" value="${escapeHtml(net.name || '')}" /></div>
+            <div class="field"><label>Main Server Host (TCP SLP)</label><input type="text" id="cfg-net-host" value="${escapeHtml(net.mc_host || '')}" /></div>
+            <div class="field"><label>Main Port</label><input type="number" id="cfg-net-port" value="${net.mc_port ?? 25565}" /></div>
+          </div>
         </div>`;
 
       const alertsHtml = `
-        <div class="srv-cfg">
-          <div class="srv-cfg-head">
-            <h3>🔔 Smart Alerts &amp; Discord Webhook</h3>
-            <button class="btn sm" onclick="testDiscordWebhook()">⚡ Send Test Alert</button>
-          </div>
-          <div class="field full">
-            <label>Discord Webhook URL (sends instant embed on crash, high CPU/Disk, OOM, &amp; All-Time Peak)</label>
-            <input type="text" id="cfg-webhook" value="${escapeHtml(alerts.discord_webhook || '')}" placeholder="https://discord.com/api/webhooks/..." />
-          </div>
-          <div class="field"><label>CPU Alert Threshold (% of limit)</label><input type="number" id="cfg-cpu-th" value="${alerts.cpu_percent_threshold ?? 95}" /></div>
-          <div class="field"><label>Disk Alert Threshold (%)</label><input type="number" id="cfg-disk-th" value="${alerts.disk_percent_threshold ?? 90}" /></div>
-          <div class="field full">
-            <label>Highlight Keywords across Chat &amp; Consoles (comma-separated)</label>
-            <input type="text" id="cfg-keywords" value="${escapeHtml((alerts.highlight_keywords || []).join(', '))}" />
+        <div class="settings-pane${activeSettingsTab === "alerts" ? " active" : ""}" data-spane="alerts">
+          <div class="srv-cfg">
+            <div class="srv-cfg-head">
+              <h3>Smart Alerts &amp; Discord Webhook</h3>
+              <button class="btn sm" onclick="testDiscordWebhook()">⚡ Send Test Alert</button>
+            </div>
+            <div class="field full">
+              <label>Discord Webhook URL (crash, high CPU/Disk, OOM &amp; All-Time Peak embeds)</label>
+              <input type="text" id="cfg-webhook" value="${escapeHtml(alerts.discord_webhook || '')}" placeholder="https://discord.com/api/webhooks/..." />
+            </div>
+            <div class="field"><label>CPU Alert Threshold (% of limit)</label><input type="number" id="cfg-cpu-th" value="${alerts.cpu_percent_threshold ?? 95}" /></div>
+            <div class="field"><label>Disk Alert Threshold (%)</label><input type="number" id="cfg-disk-th" value="${alerts.disk_percent_threshold ?? 90}" /></div>
+            <div class="field full">
+              <label>Highlight Keywords across Chat &amp; Consoles (comma-separated)</label>
+              <input type="text" id="cfg-keywords" value="${escapeHtml((alerts.highlight_keywords || []).join(', '))}" />
+            </div>
           </div>
         </div>`;
 
-      const srvsHtml = (editableConfig.servers || []).map((s, idx) => `
-        <div class="srv-cfg">
-          <div class="srv-cfg-head">
-            <h3>${s.mode === "mc_ping" ? "📡" : "🖥"} ${escapeHtml(s.label || s.key)} (${s.mode === "mc_ping" ? "Direct TCP Ping" : "Pterodactyl WebSocket"})</h3>
-            <button class="btn sm danger" onclick="removeServerDraft(${idx})">Remove</button>
-          </div>
-          <div class="field"><label>Display Label</label><input type="text" id="cfg-lbl-${idx}" value="${escapeHtml(s.label || '')}" /></div>
-          <div class="field"><label>Accent Color</label><input type="text" id="cfg-acc-${idx}" value="${escapeHtml(s.accent || '#38bdf8')}" /></div>
-          ${s.mode === "mc_ping" ? `
-            <div class="field"><label>Server IP / Host</label><input type="text" id="cfg-host-${idx}" value="${escapeHtml(s.mc_host || '')}" /></div>
-            <div class="field"><label>Port</label><input type="number" id="cfg-port-${idx}" value="${s.mc_port ?? 25565}" /></div>
-          ` : `
-            <div class="field"><label>Panel URL</label><input type="text" id="cfg-url-${idx}" value="${escapeHtml(s.panel_url || '')}" /></div>
-            <div class="field"><label>Server ID</label><input type="text" id="cfg-id-${idx}" value="${escapeHtml(s.server_id || '')}" /></div>
-            <div class="field full"><label>Client API Key (stored locally only)</label><input type="password" id="cfg-key-${idx}" value="${escapeHtml(s.api_key || '')}" placeholder="ptlc_..." /></div>
-            <div class="field full">
-              <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
-                <input type="checkbox" id="cfg-chat-${idx}" ${s.stream_chat ? "checked" : ""} /> Extract live player chat into Live Chat tab
-              </label>
-            </div>
-          `}
-        </div>`).join("");
+      const srvsHtml = `
+        <div class="settings-pane${activeSettingsTab === "nodes" ? " active" : ""}" data-spane="nodes">
+          ${(editableConfig.servers || []).map((s, idx) => `
+            <div class="srv-cfg">
+              <div class="srv-cfg-head">
+                <h3>${escapeHtml(s.label || s.key)} (${s.mode === "mc_ping" ? "Direct TCP Ping" : "Pterodactyl WebSocket"})</h3>
+                <button class="btn sm danger" onclick="removeServerDraft(${idx})">Remove</button>
+              </div>
+              <div class="field"><label>Display Label</label><input type="text" id="cfg-lbl-${idx}" value="${escapeHtml(s.label || '')}" /></div>
+              <div class="field">
+                <label>Accent Color</label>
+                <div class="input-with-btn">
+                  <input type="text" id="cfg-acc-${idx}" value="${escapeHtml(s.accent || '#38bdf8')}" />
+                  <div class="swatch-row">
+                    ${swatches.map(c => `<span class="color-dot" style="background:${c};" onclick="setAccentPreset(${idx},'${c}')" title="${c}"></span>`).join("")}
+                  </div>
+                </div>
+              </div>
+              ${s.mode === "mc_ping" ? `
+                <div class="field"><label>Server IP / Host</label><input type="text" id="cfg-host-${idx}" value="${escapeHtml(s.mc_host || '')}" /></div>
+                <div class="field"><label>Port</label><input type="number" id="cfg-port-${idx}" value="${s.mc_port ?? 25565}" /></div>
+              ` : `
+                <div class="field"><label>Panel URL</label><input type="text" id="cfg-url-${idx}" value="${escapeHtml(s.panel_url || '')}" /></div>
+                <div class="field"><label>Server ID</label><input type="text" id="cfg-id-${idx}" value="${escapeHtml(s.server_id || '')}" /></div>
+                <div class="field full">
+                  <label>Client API Key (stored locally only)</label>
+                  <div class="input-with-btn">
+                    <input type="password" id="cfg-key-${idx}" value="${escapeHtml(s.api_key || '')}" placeholder="ptlc_..." />
+                    <button type="button" class="btn sm" onclick="toggleKeyVis(${idx})">Show/Hide</button>
+                  </div>
+                </div>
+                <div class="field full">
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                    <input type="checkbox" id="cfg-chat-${idx}" ${s.stream_chat ? "checked" : ""} /> Extract live player chat into Live Chat tab
+                  </label>
+                </div>
+              `}
+            </div>`).join("")}
+        </div>`;
 
-      body.innerHTML = netHtml + alertsHtml + srvsHtml;
+      body.innerHTML = netHtml + srvsHtml + alertsHtml;
+      setSettingsTab(activeSettingsTab);
     }
 
     function captureDraftFromInputs() {
@@ -1807,6 +2985,7 @@
           ? { key: `node_${idx}`, label: `New Server ${idx}`, mode: "mc_ping", mc_host: "", mc_port: 25565, accent: "#a855f7", stream_chat: false }
           : { key: `ptero_${idx}`, label: `New Panel Server ${idx}`, mode: "pterodactyl", panel_url: "https://", server_id: "", api_key: "", accent: "#38bdf8", stream_chat: false }
       );
+      activeSettingsTab = "nodes";
       renderSettingsBody();
     }
 
@@ -1854,26 +3033,49 @@
     }
 
     // ------------------------------------------------------------------
-    // Command Palette (Ctrl+K) & Keyboard Shortcuts
+    // Raycast-Grade Command Palette (Ctrl+K) & Keyboard Shortcuts
     // ------------------------------------------------------------------
     function getPaletteCommands() {
-      return [
-        { name: "Switch Timeframe → Live", hint: "Range", run: () => setRange("live") },
-        { name: "Switch Timeframe → 15 Minutes", hint: "Range", run: () => setRange("15m") },
-        { name: "Switch Timeframe → 1 Hour", hint: "Range", run: () => setRange("1h") },
-        { name: "Switch Timeframe → 6 Hours", hint: "Range", run: () => setRange("6h") },
-        { name: "Switch Timeframe → 24 Hours", hint: "Range", run: () => setRange("24h") },
-        { name: "Open Panel Settings", hint: "Config", run: () => openSettings() },
-        { name: "Toggle Sound Alerts", hint: "Audio", run: () => toggleSound() },
-        { name: "Toggle Browser Notifications", hint: "Notify", run: () => toggleNotify() },
-        { name: "Show 24h Peak Hours Heatmap", hint: "Analytics", run: () => setIntelTab("heatmap") },
-        { name: "Show Crash & Lag Diagnostics", hint: "Analytics", run: () => setIntelTab("diagnostics") },
-        { name: "Show Player Join/Leave Activity", hint: "Analytics", run: () => setIntelTab("activity") },
-        { name: "Show Admin Command Audit Log", hint: "Security", run: () => setIntelTab("audit") },
-        { name: "Export Current Stream (.txt)", hint: "Export", run: () => exportLogs() },
-        { name: "Sync Dashboard Now", hint: "Refresh", run: () => poll(true) },
-        { name: "Reset Server Card Layout Order", hint: "UI", run: () => { cardOrder = []; localStorage.removeItem("wpc_card_order"); if (latestData) renderServers(latestData.servers); showToast("Layout reset", "info"); } },
+      const cmds = [
+        { group: "Navigation", name: "View → Command Center", hint: "View", run: () => setView("overview") },
+        { group: "Navigation", name: "View → Node Fleet", hint: "View", run: () => setView("nodes") },
+        { group: "Navigation", name: "View → Live Console", hint: "View", run: () => setView("terminal") },
+        { group: "Navigation", name: "View → Analytics & SLA", hint: "View", run: () => setView("analytics") },
+        { group: "Timeframe", name: "Range → Live Stream", hint: "Range", run: () => setRange("live") },
+        { group: "Timeframe", name: "Range → 15 Minutes", hint: "Range", run: () => setRange("15m") },
+        { group: "Timeframe", name: "Range → 1 Hour", hint: "Range", run: () => setRange("1h") },
+        { group: "Timeframe", name: "Range → 6 Hours", hint: "Range", run: () => setRange("6h") },
+        { group: "Timeframe", name: "Range → 24 Hours", hint: "Range", run: () => setRange("24h") },
       ];
+
+      if (latestData && latestData.servers) {
+        latestData.servers.filter(s => s.mode === "pterodactyl").forEach(s => {
+          cmds.push({
+            group: "Servers & Consoles",
+            name: `Open Console → ${s.label}`,
+            hint: "Console",
+            run: () => openNodeConsole(s.key)
+          });
+        });
+      }
+
+      cmds.push(
+        { group: "Intelligence", name: "Show 24h Peak Hours Heatmap", hint: "Intel", run: () => setIntelTab("heatmap") },
+        { group: "Intelligence", name: "Show Crash & Lag Diagnostics", hint: "Intel", run: () => setIntelTab("diagnostics") },
+        { group: "Intelligence", name: "Show Player Join/Leave Activity", hint: "Intel", run: () => setIntelTab("activity") },
+        { group: "Intelligence", name: "Show Admin Command Audit Log", hint: "Intel", run: () => setIntelTab("audit") },
+        { group: "Appearance & System", name: "Theme → Obsidian Neon", hint: "Theme", run: () => applyTheme("obsidian", true) },
+        { group: "Appearance & System", name: "Theme → Clasher Forge", hint: "Theme", run: () => applyTheme("forge", true) },
+        { group: "Appearance & System", name: "Theme → Arctic Pro Light", hint: "Theme", run: () => applyTheme("arctic", true) },
+        { group: "Appearance & System", name: "Copy Server IP Address", hint: "Action", run: () => copyServerIp() },
+        { group: "Appearance & System", name: "Open Panel Settings", hint: "Config", run: () => openSettings() },
+        { group: "Appearance & System", name: "Toggle Sound Alerts", hint: "Audio", run: () => toggleSound() },
+        { group: "Appearance & System", name: "Toggle Browser Notifications", hint: "Notify", run: () => toggleNotify() },
+        { group: "Appearance & System", name: "Export Current Stream (.txt)", hint: "Export", run: () => exportLogs() },
+        { group: "Appearance & System", name: "Sync Dashboard Now", hint: "Refresh", run: () => poll(true) },
+        { group: "Appearance & System", name: "Reset Server Card Layout Order", hint: "Layout", run: () => resetCardOrder() }
+      );
+      return cmds;
     }
 
     let filteredPalette = [];
@@ -1889,13 +3091,20 @@
     function closePalette() { document.getElementById("paletteModal").classList.remove("open"); }
     function renderPalette() {
       const q = document.getElementById("paletteInput").value.trim().toLowerCase();
-      filteredPalette = getPaletteCommands().filter(c => c.name.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q));
+      filteredPalette = getPaletteCommands().filter(c =>
+        c.name.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q) || c.group.toLowerCase().includes(q)
+      );
       paletteIdx = Math.min(paletteIdx, Math.max(0, filteredPalette.length - 1));
-      document.getElementById("paletteList").innerHTML = filteredPalette.map((c, i) => `
-        <div class="palette-item${i === paletteIdx ? " selected" : ""}" onclick="runPaletteItem(${i})">
-          <span>${escapeHtml(c.name)}</span>
-          <span class="kbd">${escapeHtml(c.hint)}</span>
-        </div>`).join("");
+      let lastGroup = "";
+      document.getElementById("paletteList").innerHTML = filteredPalette.map((c, i) => {
+        const hdr = c.group !== lastGroup ? `<div class="palette-group">${escapeHtml(c.group)}</div>` : "";
+        lastGroup = c.group;
+        return `${hdr}
+          <div class="palette-item${i === paletteIdx ? " selected" : ""}" onclick="runPaletteItem(${i})">
+            <span>${escapeHtml(c.name)}</span>
+            <span class="kbd">${escapeHtml(c.hint)}</span>
+          </div>`;
+      }).join("");
     }
     function runPaletteItem(i) {
       const item = filteredPalette[i];
@@ -1925,16 +3134,14 @@
     });
 
     // ------------------------------------------------------------------
-    // Built-In Interactive Live Demo Engine (for GitHub Pages / Static Share)
-    // Fetches REAL live player count & icon from play.clashernetwork.fun via CORS
-    // while running a safe, zero-secret interactive sandbox for all v2.0 features.
+    // Built-In Interactive Live Demo Engine (GitHub Pages / Static Share)
     // ------------------------------------------------------------------
     const DEMO_SVG_ICON = "data:image/svg+xml;utf8," + encodeURIComponent(
       `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#38bdf8'/><stop offset='100%' stop-color='#10b981'/></linearGradient></defs><rect width='64' height='64' rx='14' fill='#080d1a'/><rect x='3' y='3' width='58' height='58' rx='12' fill='none' stroke='url(#g)' stroke-width='3'/><text x='32' y='41' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='26' fill='#f8fafc'>CN</text></svg>`
     );
 
     const DemoEngine = {
-      liveNet: { online: true, players_online: 34, players_max: 100, latency_ms: 68, version: "Paper 1.21.11", icon: DEMO_SVG_ICON, live_fetched: false },
+      liveNet: { online: true, players_online: 34, players_max: 100, latency_ms: 68, version: "Paper 1.21.11", motd: "Clasher Network • Survival & BoxPvP", icon: DEMO_SVG_ICON, live_fetched: false },
       config: {
         network: { name: "Clasher Network", mc_host: "play.clashernetwork.fun", mc_port: 25565 },
         alerts: {
@@ -1999,7 +3206,7 @@
           { time: t0, server_key: "proxy", server: "Proxy", text: "[INFO]: [connected player] BlazePvP has connected to server boxpvp", severity: "info" }
         ];
         this.alerts = [
-          { id: "demo-1", time: t0, level: "success", title: "✨ Live Interactive Demo Ready", message: "Real player count is fetched live from play.clashernetwork.fun. Try Ctrl+K, drag cards, hover charts, or unlock Admin Actions!" }
+          { id: "demo-1", time: t0, level: "success", title: "Live Interactive Demo Ready", message: "Real player count is fetched live from play.clashernetwork.fun. Try Ctrl+K, themes, drag cards, or arm Admin Actions!" }
         ];
         this.diagnostics = [
           { time: t0, level: "warn", server_key: "survival", server: "Survival", title: "Anti-Cheat Trigger on Survival", message: "ANTICHEAT > .SpeedTester9 failed BedrockSpeed (x2) [statistical]" }
@@ -2028,6 +3235,7 @@
             }
             if (d.icon) this.liveNet.icon = d.icon;
             if (d.version) this.liveNet.version = String(d.version).slice(0, 28);
+            if (d.motd && Array.isArray(d.motd.clean)) this.liveNet.motd = d.motd.clean.join(" • ").slice(0, 80);
             this.liveNet.live_fetched = true;
           }
         } catch (e) {}
@@ -2172,17 +3380,17 @@
         this.audit.unshift({ time: this.nowStr(), server: lbl, actor: "Demo Admin", command: `POWER:${signal.toUpperCase()}` });
         if (signal === "stop") {
           this.states[serverKey] = "offline";
-          this.pushAlert("danger", `⚡ Sandbox: STOP ${lbl}`, "Server stopped in interactive demo. Click ▶ Start to bring it back.");
+          this.pushAlert("danger", `Sandbox: STOP ${lbl}`, "Server stopped in interactive demo. Click Start to bring it back.");
         } else if (signal === "start") {
           this.states[serverKey] = "running";
-          this.pushAlert("success", `✅ Sandbox: ${lbl} Started`, "Server is running again in interactive demo.");
+          this.pushAlert("success", `Sandbox: ${lbl} Started`, "Server is running again in interactive demo.");
         } else {
           this.states[serverKey] = "starting";
-          this.pushAlert("warn", `↻ Sandbox: Restarting ${lbl}`, "Simulating graceful restart cycle...");
+          this.pushAlert("warn", `Sandbox: Restarting ${lbl}`, "Simulating graceful restart cycle...");
           setTimeout(() => {
             this.states[serverKey] = "running";
             this.uptimes[serverKey] = 1;
-            this.pushAlert("success", `✅ Sandbox: ${lbl} Back Online`, "Restart completed smoothly!");
+            this.pushAlert("success", `Sandbox: ${lbl} Back Online`, "Restart completed smoothly!");
           }, 2600);
         }
         showToast(`${signal.toUpperCase()} simulated on ${serverKey}`, "warn");
@@ -2217,12 +3425,13 @@
               session_peak: Math.max(p, s.key === "boxpvp" ? 27 : 6),
               latency_ms: st === "running" ? lat : null, version: "Paper 1.21.11",
               uptime_pct: s.key === "hub" ? 100.0 : 99.8,
-              summary: { avg_latency_ms: lat },
+              summary: { avg_latency_ms: lat, max_players: Math.max(p, s.key === "boxpvp" ? 27 : 6) },
               history: hist
             };
           }
           const isProxy = s.key === "proxy";
           const cur = isProxy ? lastProxy : lastSurv;
+          const maxCpu = Math.max(cur.cpu || 0, ...hist.map(pt => pt.cpu || 0));
           return {
             key: s.key, label: s.label, mode: "pterodactyl", accent: s.accent, configured: true, state: st,
             cpu: st === "running" ? cur.cpu : 0, cpu_limit: isProxy ? 180 : 550,
@@ -2234,6 +3443,7 @@
             tps: this.tps[s.key] || null,
             lag_spikes: isProxy ? 0 : 1,
             ws_status: st === "running" ? "connected" : "reconnecting",
+            summary: { max_cpu: +maxCpu.toFixed(1) },
             history: hist
           };
         });
@@ -2245,6 +3455,7 @@
           version: "2.0.0",
           range: rng,
           health_score: anyDown ? 80 : 100,
+          sse_clients: 1,
           network: {
             name: this.config.network.name,
             mc_host: this.config.network.mc_host,
@@ -2254,6 +3465,7 @@
             players_max: this.liveNet.players_max,
             latency_ms: this.liveNet.latency_ms,
             version: this.liveNet.version,
+            motd: this.liveNet.motd,
             icon: this.liveNet.icon,
             live_fetched: this.liveNet.live_fetched,
             all_time_peak: Math.max(81, this.liveNet.players_online || 0),
@@ -2297,8 +3509,22 @@
       setInterval(() => DemoEngine.fetchLiveNetwork(), 60000);
     }
 
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(redrawVisibleCharts, 140);
+    });
+
     async function initApp() {
+      applyTheme(activeTheme, false);
+      applySidebarState();
+      setTermSize(termSize);
+      setView(activeView);
       syncToggleButtons();
+
+      const feed = document.getElementById("chatFeed");
+      feed?.addEventListener("scroll", updateJumpLiveVisibility);
+
       const params = new URLSearchParams(window.location.search);
       const isStaticHost =
         window.location.protocol === "file:" ||
@@ -2310,7 +3536,6 @@
         return;
       }
 
-      // Local backend mode check (127.0.0.1:8766 or custom server)
       const isLocal = ["127.0.0.1", "localhost"].includes(window.location.hostname);
       try {
         const ctrl = new AbortController();
@@ -2326,12 +3551,10 @@
       } catch (e) {}
 
       if (isLocal) {
-        // Stay in local mode & retry cleanly when running python server.py locally
         connectSSE();
         poll();
         setInterval(() => poll(), 5000);
       } else {
-        // Static hosting on any custom domain -> seamlessly boot Live Demo
         activateDemoMode();
       }
     }
